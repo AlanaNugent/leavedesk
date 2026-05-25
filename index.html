@@ -43,7 +43,6 @@ body {
   line-height: 1.5;
 }
 
-/* Layout */
 .app { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
 #desktopLayout { display: flex; flex: 1; overflow: hidden; min-height: 0; }
 
@@ -68,13 +67,10 @@ body {
 }
 .main > * + * { margin-top: 1.5rem; }
 
-/* Mobile top bar — hidden on desktop */
 .mobile-topbar { display: none; }
 .mobile-nav { display: none; }
 
-/* ── Mobile only ───────────────────────────── */
 @media (max-width: 768px) {
-  /* Top bar */
   .mobile-topbar {
     display: flex;
     position: fixed;
@@ -88,9 +84,7 @@ body {
     z-index: 200;
     box-sizing: border-box;
   }
-  /* Hide desktop sidebar */
   .sidebar { display: none !important; }
-  /* Desktop wrapper — pass-through */
   #desktopLayout {
     display: block !important;
     overflow: visible !important;
@@ -101,7 +95,6 @@ body {
     height: auto !important;
     overflow: visible !important;
   }
-  /* Scrollable content area — fixed position is most reliable on iOS */
   .main {
     display: block !important;
     flex: none !important;
@@ -117,7 +110,6 @@ body {
     height: auto !important;
   }
   .main > * { margin-bottom: 1rem; }
-  /* Bottom nav */
   .mobile-nav {
     display: block;
     position: fixed;
@@ -143,7 +135,6 @@ body {
   .filter-row .pill { flex-shrink: 0; }
 }
 
-/* Mobile nav shared styles */
 .mobile-logo { font-size: 16px; font-weight: 600; color: var(--text); letter-spacing: -0.3px; }
 .mobile-year { display: flex; align-items: center; gap: 6px; }
 .mobile-year-btn { background: none; border: none; cursor: pointer; color: var(--text-muted); font-size: 18px; padding: 0 2px; line-height: 1; }
@@ -159,12 +150,11 @@ body {
 .mob-btn.active { color: var(--accent); }
 .mob-btn.request-btn { color: #fff; background: var(--accent); border-radius: 14px; padding: 8px 14px; font-size: 11px; }
 
-/* Scrollbar */
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border-med); border-radius: 3px; }
 
-/* Sidebar */
+.logo {
   padding: 1.5rem 1.25rem 1rem;
   border-bottom: 1px solid var(--border);
 }
@@ -224,7 +214,6 @@ body {
 .year-btn:hover { color: var(--text); }
 .year-val { font-size: 14px; font-weight: 500; font-family: 'DM Mono', monospace; }
 
-/* Page header */
 .page-header {
   display: flex;
   align-items: flex-start;
@@ -236,7 +225,6 @@ body {
 .page-sub { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
 .header-actions { display: flex; gap: 8px; flex-shrink: 0; }
 
-/* Buttons */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -261,7 +249,6 @@ body {
 .btn-danger:hover { background: #f5d5d5; }
 .btn-sm { padding: 5px 10px; font-size: 12px; }
 
-/* Stats cards */
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
@@ -280,7 +267,6 @@ body {
 .stat-card.accent .stat-label, .stat-card.accent .stat-sub { color: rgba(255,255,255,0.65); }
 .stat-card.accent .stat-value { color: #fff; }
 
-/* Table card */
 .card {
   background: var(--surface);
   border-radius: var(--radius-lg);
@@ -297,7 +283,6 @@ body {
 }
 .card-title { font-size: 14px; font-weight: 600; }
 
-/* Table */
 table { width: 100%; border-collapse: collapse; }
 thead th {
   text-align: left;
@@ -320,7 +305,6 @@ tbody td {
 }
 tbody tr:last-child td { border-bottom: none; }
 
-/* Avatar */
 .avatar {
   width: 32px; height: 32px;
   border-radius: 50%;
@@ -335,7 +319,6 @@ tbody tr:last-child td { border-bottom: none; }
 .person-name { font-weight: 500; font-size: 13.5px; }
 .person-email { font-size: 11.5px; color: var(--text-muted); }
 
-/* Progress */
 .progress-wrap { display: flex; align-items: center; gap: 8px; }
 .progress-bar {
   width: 90px; height: 6px;
@@ -347,7 +330,6 @@ tbody tr:last-child td { border-bottom: none; }
 .progress-fill { height: 100%; border-radius: 3px; transition: width 0.4s; }
 .progress-text { font-size: 12px; font-family: 'DM Mono', monospace; color: var(--text-muted); white-space: nowrap; }
 
-/* Badge */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -364,14 +346,12 @@ tbody tr:last-child td { border-bottom: none; }
 .badge-gray { background: var(--surface2); color: var(--text-muted); }
 .dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; display: inline-block; }
 
-/* Table horizontal scroll wrapper */
 .table-scroll-wrap {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   width: 100%;
 }
 
-/* Calendar */
 .cal-wrap { overflow-x: auto; padding: 0; }
 .cal-table { border-collapse: collapse; min-width: 900px; width: 100%; }
 .cal-table .mgr-col { width: 160px; min-width: 160px; }
@@ -421,12 +401,10 @@ tbody tr:last-child td { border-bottom: none; }
 .cal-day.today-col { outline: 1.5px solid var(--accent); outline-offset: -1px; border-radius: 2px; }
 .month-sep { border-left: 1px solid var(--border-med) !important; }
 
-/* Month headers */
 .month-label-row th { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 2; }
 .month-label-row th.mgr-hdr { z-index: 4; }
 .month-label { font-size: 12px; font-weight: 600; color: var(--text-muted); text-align: left; padding: 6px 4px !important; letter-spacing: 0; text-transform: none; }
 
-/* Bookings list */
 .booking-item {
   display: flex;
   align-items: center;
@@ -441,7 +419,6 @@ tbody tr:last-child td { border-bottom: none; }
 .booking-dates { font-size: 12px; color: var(--text-muted); margin-top: 1px; font-family: 'DM Mono', monospace; }
 .booking-days { font-size: 12px; color: var(--text-muted); margin-left: auto; font-family: 'DM Mono', monospace; flex-shrink: 0; }
 
-/* Modal */
 .overlay {
   display: none;
   position: fixed; inset: 0;
@@ -517,7 +494,6 @@ tbody tr:last-child td { border-bottom: none; }
   .modal h3 { padding: 1.25rem 1.25rem 0; margin-bottom: 1rem; }
 }
 
-/* Alerts */
 .conflict-warning {
   background: var(--amber-light);
   border: 1px solid rgba(193,123,42,0.2);
@@ -530,7 +506,6 @@ tbody tr:last-child td { border-bottom: none; }
 }
 .conflict-warning.show { display: block; }
 
-/* Search */
 .search-input {
   padding: 7px 12px;
   border: 1px solid var(--border-med);
@@ -543,7 +518,6 @@ tbody tr:last-child td { border-bottom: none; }
 }
 .search-input:focus { outline: none; border-color: var(--accent); }
 
-/* Filter pills */
 .filter-row { display: flex; gap: 6px; flex-wrap: wrap; }
 .pill {
   padding: 5px 12px;
@@ -559,7 +533,6 @@ tbody tr:last-child td { border-bottom: none; }
 .pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 .pill:hover:not(.active) { background: var(--surface2); color: var(--text); }
 
-/* Empty state */
 .empty-state {
   text-align: center;
   padding: 3rem 2rem;
@@ -569,11 +542,9 @@ tbody tr:last-child td { border-bottom: none; }
 .empty-title { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
 .empty-sub { font-size: 13px; }
 
-/* Action menu */
 .actions-cell { display: flex; gap: 4px; opacity: 0; transition: opacity 0.15s; }
 tbody tr:hover .actions-cell { opacity: 1; }
 
-/* Tabs */
 .view-tabs { display: flex; gap: 0; background: var(--surface2); border-radius: var(--radius); padding: 3px; }
 .view-tab {
   padding: 6px 14px;
@@ -588,7 +559,6 @@ tbody tr:hover .actions-cell { opacity: 1; }
 }
 .view-tab.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
 
-/* Toast */
 .toast {
   position: fixed;
   bottom: 24px;
@@ -607,7 +577,6 @@ tbody tr:hover .actions-cell { opacity: 1; }
 }
 .toast.show { opacity: 1; transform: translateY(0); }
 
-/* Dept filter */
 .dept-tag {
   font-size: 12px;
   color: var(--text-muted);
@@ -616,17 +585,26 @@ tbody tr:hover .actions-cell { opacity: 1; }
   border-radius: 4px;
 }
 
-/* Scrollbar */
-::-webkit-scrollbar { width: 5px; height: 5px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border-med); border-radius: 3px; }
+/* Cloud status indicator */
+.cloud-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 20px;
+  margin-top: 6px;
+  width: 100%;
+  justify-content: center;
+}
+.cloud-status.ok { background: var(--accent-light); color: var(--accent); }
+.cloud-status.warn { background: var(--amber-light); color: var(--amber); }
+.cloud-status.err { background: var(--red-light); color: var(--red); }
 </style>
 </head>
 <body>
 
 <div class="app">
-
-  <!-- Mobile top bar (sits above everything on mobile) -->
   <div class="mobile-topbar">
     <div class="mobile-logo">&#127807; LeaveDesk</div>
     <div class="mobile-year">
@@ -636,10 +614,8 @@ tbody tr:hover .actions-cell { opacity: 1; }
     </div>
   </div>
 
-  <!-- Desktop layout: sidebar + main side by side -->
   <div style="display:flex;flex:1;overflow:hidden;" id="desktopLayout">
 
-  <!-- Sidebar -->
   <nav class="sidebar">
     <div class="logo">
       <div class="logo-mark">&#127807; LeaveDesk</div>
@@ -682,17 +658,16 @@ tbody tr:hover .actions-cell { opacity: 1; }
         <span class="year-val" id="sidebarYear">2026</span>
         <button class="year-btn" onclick="changeYear(1)">&#8250;</button>
       </div>
+      <div id="cloudStatusBar" class="cloud-status warn">&#9679; Checking cloud...</div>
       <button onclick="exportForSharing()" style="width:100%;margin-top:8px;padding:7px;background:#2C5F2E;border:none;font-size:12px;color:#fff;cursor:pointer;border-radius:6px;font-family:'DM Sans',sans-serif;font-weight:500;" onmouseover="this.style.background='#224A24'" onmouseout="this.style.background='#2C5F2E'">&#8659; Export for sharing</button>
       <button onclick="clearAllData()" style="width:100%;margin-top:6px;padding:6px;background:none;border:none;font-size:11px;color:var(--text-faint);cursor:pointer;border-radius:6px;font-family:'DM Sans',sans-serif;" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--text-faint)'">&#x21BA; Reset to demo data</button>
     </div>
   </nav>
 
-  <!-- Main content -->
   <main class="main" id="mainContent"></main>
 
-  </div><!-- end desktopLayout -->
+  </div>
 
-  <!-- Mobile bottom nav -->
   <nav class="mobile-nav">
     <div class="mobile-nav-inner">
       <button class="mob-btn active" id="mob-dashboard" onclick="showPage('dashboard')">
@@ -717,7 +692,6 @@ tbody tr:hover .actions-cell { opacity: 1; }
       </button>
     </div>
   </nav>
-
 </div>
 
 <!-- Modals -->
@@ -763,7 +737,7 @@ tbody tr:hover .actions-cell { opacity: 1; }
       </div>
       <div class="form-hint">Select the days this person works each week.</div>
     </div>
-    </div><!-- end modal-inner-scroll -->
+    </div>
     <div class="modal-actions">
       <button class="btn btn-ghost" onclick="closeModal('managerModal')">Cancel</button>
       <button class="btn btn-primary" onclick="saveManager()">Save Manager</button>
@@ -811,7 +785,7 @@ tbody tr:hover .actions-cell { opacity: 1; }
     <div style="background:var(--blue-light);border-radius:var(--radius);padding:10px 14px;font-size:12.5px;color:var(--blue);margin-top:8px;margin-bottom:0.5rem;">
       &#9993; Your request will be sent to <strong>Alana Nugent</strong> for approval by email.
     </div>
-    </div><!-- end modal-inner-scroll -->
+    </div>
     <div class="modal-actions">
       <button class="btn btn-ghost" onclick="closeModal('bookingModal')">Cancel</button>
       <button class="btn btn-primary" onclick="saveBooking()">Submit Request</button>
@@ -840,82 +814,26 @@ let filterDept = 'all';
 let filterStatus = 'all';
 let searchQ = '';
 
-const DEFAULT_MANAGERS = [
-  {"id":8,"name":"Alana Nugent","dept":"SMT","title":"","allowance":30,"unit":"days","workDays":[1,2,3,4,5]},
-  {"id":9,"name":"Alison Crosbie","dept":"Finance","title":"","allowance":17,"unit":"days","workDays":[2,3,4]},
-  {"id":10,"name":"Amanda Walsh","dept":"DCM","title":"","allowance":28,"unit":"days","workDays":[1,2,3,4,5]},
-  {"id":11,"name":"Christopher Downes","dept":"SMT","title":"","allowance":28,"unit":"days","workDays":[1,2,3,4,5]},
-  {"id":12,"name":"Emma Hanna","dept":"SMT","title":"","allowance":28,"unit":"days","workDays":[1,2,3,4,5]},
-  {"id":13,"name":"Gulnaz Amjad","dept":"DCM","title":"","allowance":31,"unit":"days","workDays":[1,2,3,4,5]},
-  {"id":14,"name":"Joanne Faulkner","dept":"SMT","title":"","allowance":112,"unit":"hours","workDays":[1,3,4]},
-  {"id":15,"name":"Melissa Dempster","dept":"DCM","title":"","allowance":110.5,"unit":"hours","workDays":[1,2,4,5]},
-  {"id":16,"name":"Roxanne Abel","dept":"SMT","title":"","allowance":32,"unit":"days","workDays":[1,2,3,4,5]},
-  {"id":17,"name":"Susan Currie","dept":"SMT","title":"","allowance":28,"unit":"days","workDays":[1,2,3,4,5]}
-];
-const DEFAULT_BOOKINGS = [
-  {"id":12,"mgr":8,"start":"2026-01-01","end":"2026-01-01","status":"approved","notes":""},
-  {"id":13,"mgr":8,"start":"2026-01-15","end":"2026-01-16","status":"approved","notes":""},
-  {"id":14,"mgr":8,"start":"2026-03-09","end":"2026-03-09","status":"approved","notes":"","customDuration":1},
-  {"id":15,"mgr":8,"start":"2026-04-10","end":"2026-04-10","status":"approved","notes":"","customDuration":1},
-  {"id":16,"mgr":8,"start":"2026-10-12","end":"2026-10-23","status":"approved","notes":"","customDuration":10},
-  {"id":17,"mgr":9,"start":"2026-01-08","end":"2026-01-08","status":"approved","notes":"","customDuration":1},
-  {"id":18,"mgr":9,"start":"2026-03-02","end":"2026-03-06","status":"approved","notes":"","customDuration":3},
-  {"id":19,"mgr":8,"start":"2026-06-08","end":"2026-06-14","status":"approved","notes":"","customDuration":3},
-  {"id":20,"mgr":9,"start":"2026-03-27","end":"2026-03-27","status":"approved","notes":"","customDuration":1},
-  {"id":21,"mgr":10,"start":"2026-01-01","end":"2026-01-01","status":"approved","notes":"","customDuration":1},
-  {"id":22,"mgr":10,"start":"2026-01-19","end":"2026-01-22","status":"approved","notes":"","customDuration":4},
-  {"id":23,"mgr":10,"start":"2026-05-04","end":"2026-05-08","status":"approved","notes":"","customDuration":5},
-  {"id":24,"mgr":10,"start":"2026-02-13","end":"2026-02-16","status":"approved","notes":"","customDuration":2},
-  {"id":26,"mgr":10,"start":"2026-02-06","end":"2026-02-06","status":"approved","notes":"","customDuration":0.5},
-  {"id":27,"mgr":10,"start":"2026-03-26","end":"2026-04-02","status":"approved","notes":"","customDuration":6},
-  {"id":28,"mgr":10,"start":"2026-08-24","end":"2026-08-30","status":"approved","notes":"","customDuration":5},
-  {"id":29,"mgr":11,"start":"2026-01-01","end":"2026-01-01","status":"approved","notes":"","customDuration":1},
-  {"id":30,"mgr":11,"start":"2026-01-30","end":"2026-01-30","status":"approved","notes":"","customDuration":1},
-  {"id":31,"mgr":11,"start":"2026-02-06","end":"2026-02-06","status":"approved","notes":"","customDuration":1},
-  {"id":32,"mgr":11,"start":"2026-03-13","end":"2026-03-13","status":"approved","notes":"","customDuration":1},
-  {"id":34,"mgr":11,"start":"2026-03-31","end":"2026-04-07","status":"approved","notes":"","customDuration":6},
-  {"id":35,"mgr":12,"start":"2026-01-01","end":"2026-01-01","status":"approved","notes":"","customDuration":1},
-  {"id":36,"mgr":12,"start":"2026-01-05","end":"2026-01-06","status":"approved","notes":"","customDuration":2},
-  {"id":37,"mgr":12,"start":"2026-04-10","end":"2026-04-15","status":"approved","notes":"","customDuration":4},
-  {"id":38,"mgr":12,"start":"2026-08-31","end":"2026-08-31","status":"approved","notes":"","customDuration":1},
-  {"id":39,"mgr":12,"start":"2026-09-21","end":"2026-10-04","status":"approved","notes":"","customDuration":10},
-  {"id":40,"mgr":12,"start":"2026-04-09","end":"2026-04-09","status":"approved","notes":"","customDuration":0.5},
-  {"id":41,"mgr":13,"start":"2026-01-01","end":"2026-01-01","status":"approved","notes":"","customDuration":1},
-  {"id":43,"mgr":13,"start":"2026-03-16","end":"2026-03-22","status":"approved","notes":"","customDuration":5},
-  {"id":44,"mgr":13,"start":"2026-05-22","end":"2026-05-31","status":"approved","notes":"","customDuration":6},
-  {"id":45,"mgr":13,"start":"2026-07-24","end":"2026-08-03","status":"approved","notes":"","customDuration":7},
-  {"id":46,"mgr":13,"start":"2026-02-17","end":"2026-02-17","status":"approved","notes":"","customDuration":0.5},
-  {"id":47,"mgr":13,"start":"2026-04-10","end":"2026-04-10","status":"approved","notes":"","customDuration":0.5},
-  {"id":49,"mgr":13,"start":"2026-01-22","end":"2026-01-22","status":"approved","notes":"","customDuration":0.5},
-  {"id":50,"mgr":14,"start":"2026-01-12","end":"2026-01-15","status":"approved","notes":"","customDuration":20},
-  {"id":51,"mgr":14,"start":"2026-02-23","end":"2026-02-23","status":"approved","notes":"","customDuration":5},
-  {"id":52,"mgr":15,"start":"2026-05-12","end":"2026-05-19","status":"approved","notes":"","customDuration":23},
-  {"id":53,"mgr":15,"start":"2026-04-17","end":"2026-04-17","status":"approved","notes":"","customDuration":7.5},
-  {"id":54,"mgr":15,"start":"2026-05-11","end":"2026-05-11","status":"approved","notes":"","customDuration":7.5},
-  {"id":55,"mgr":15,"start":"2026-08-21","end":"2026-08-21","status":"approved","notes":"","customDuration":4},
-  {"id":56,"mgr":15,"start":"2026-06-19","end":"2026-06-19","status":"approved","notes":"","customDuration":7.5},
-  {"id":57,"mgr":15,"start":"2026-04-17","end":"2026-04-17","status":"approved","notes":"","customDuration":7.5},
-  {"id":58,"mgr":15,"start":"2026-07-13","end":"2026-07-13","status":"approved","notes":"","customDuration":7.5},
-  {"id":59,"mgr":15,"start":"2026-07-14","end":"2026-07-14","status":"approved","notes":"","customDuration":4},
-  {"id":60,"mgr":16,"start":"2026-01-01","end":"2026-01-01","status":"approved","notes":"","customDuration":1},
-  {"id":61,"mgr":16,"start":"2026-06-24","end":"2026-07-05","status":"approved","notes":"","customDuration":8},
-  {"id":62,"mgr":16,"start":"2026-01-26","end":"2026-01-26","status":"approved","notes":"","customDuration":1},
-  {"id":63,"mgr":16,"start":"2026-01-28","end":"2026-01-28","status":"approved","notes":"","customDuration":1},
-  {"id":64,"mgr":16,"start":"2026-04-20","end":"2026-04-22","status":"approved","notes":"","customDuration":3},
-  {"id":65,"mgr":16,"start":"2026-03-06","end":"2026-03-06","status":"approved","notes":"","customDuration":1},
-  {"id":66,"mgr":17,"start":"2026-01-01","end":"2026-01-01","status":"approved","notes":"","customDuration":1},
-  {"id":67,"mgr":17,"start":"2026-06-22","end":"2026-07-06","status":"approved","notes":"","customDuration":11},
-  {"id":68,"mgr":17,"start":"2026-10-19","end":"2026-10-26","status":"approved","notes":"","customDuration":6},
-  {"id":70,"mgr":17,"start":"2026-03-04","end":"2026-03-04","status":"approved","notes":"","customDuration":0.5},
-  {"id":71,"mgr":17,"start":"2026-01-19","end":"2026-01-19","status":"approved","notes":"","customDuration":0.5},
-  {"id":72,"mgr":17,"start":"2026-03-25","end":"2026-03-25","status":"approved","notes":"","customDuration":1},
-  {"id":73,"mgr":17,"start":"2026-03-27","end":"2026-03-27","status":"approved","notes":"","customDuration":1}
-];
+const DEFAULT_MANAGERS = [{"id": 8, "name": "Alana Nugent", "dept": "SMT", "title": "", "allowance": 30, "unit": "days", "workDays": [1, 2, 3, 4, 5]}, {"id": 9, "name": "Alison Crosbie", "dept": "Finance", "title": "", "allowance": 17, "unit": "days", "workDays": [2, 3, 4]}, {"id": 10, "name": "Amanda Walsh", "dept": "DCM", "title": "", "allowance": 28, "unit": "days", "workDays": [1, 2, 3, 4, 5]}, {"id": 11, "name": "Christopher Downes", "dept": "SMT", "title": "", "allowance": 28, "unit": "days", "workDays": [1, 2, 3, 4, 5]}, {"id": 12, "name": "Emma Hanna", "dept": "SMT", "title": "", "allowance": 28, "unit": "days", "workDays": [1, 2, 3, 4, 5]}, {"id": 13, "name": "Gulnaz Amjad", "dept": "DCM", "title": "", "allowance": 31, "unit": "days", "workDays": [1, 2, 3, 4, 5]}, {"id": 14, "name": "Joanne Faulkner", "dept": "SMT", "title": "", "allowance": 112, "unit": "hours", "workDays": [1, 3, 4]}, {"id": 15, "name": "Melissa Dempster", "dept": "DCM", "title": "", "allowance": 110.5, "unit": "hours", "workDays": [1, 2, 4, 5]}, {"id": 16, "name": "Roxanne Abel", "dept": "SMT", "title": "", "allowance": 32, "unit": "days", "workDays": [1, 2, 3, 4, 5]}, {"id": 17, "name": "Susan Currie", "dept": "SMT", "title": "", "allowance": 28, "unit": "days", "workDays": [1, 2, 3, 4, 5]}];
+const DEFAULT_BOOKINGS = [{"id": 12, "mgr": 8, "start": "2026-01-01", "end": "2026-01-01", "status": "approved", "notes": ""}, {"id": 13, "mgr": 8, "start": "2026-01-15", "end": "2026-01-16", "status": "approved", "notes": ""}, {"id": 14, "mgr": 8, "start": "2026-03-09", "end": "2026-03-09", "status": "approved", "notes": "", "customDuration": 1}, {"id": 15, "mgr": 8, "start": "2026-04-10", "end": "2026-04-10", "status": "approved", "notes": "", "customDuration": 1}, {"id": 16, "mgr": 8, "start": "2026-10-12", "end": "2026-10-23", "status": "approved", "notes": "", "customDuration": 10}, {"id": 17, "mgr": 9, "start": "2026-01-08", "end": "2026-01-08", "status": "approved", "notes": "", "customDuration": 1}, {"id": 18, "mgr": 9, "start": "2026-03-02", "end": "2026-03-06", "status": "approved", "notes": "", "customDuration": 3}, {"id": 20, "mgr": 9, "start": "2026-03-27", "end": "2026-03-27", "status": "approved", "notes": "", "customDuration": 1}, {"id": 21, "mgr": 10, "start": "2026-01-01", "end": "2026-01-01", "status": "approved", "notes": "", "customDuration": 1}, {"id": 22, "mgr": 10, "start": "2026-01-19", "end": "2026-01-22", "status": "approved", "notes": "", "customDuration": 4}, {"id": 23, "mgr": 10, "start": "2026-05-04", "end": "2026-05-08", "status": "approved", "notes": "", "customDuration": 5}, {"id": 24, "mgr": 10, "start": "2026-02-13", "end": "2026-02-16", "status": "approved", "notes": "", "customDuration": 2}, {"id": 26, "mgr": 10, "start": "2026-02-06", "end": "2026-02-06", "status": "approved", "notes": "", "customDuration": 0.5}, {"id": 27, "mgr": 10, "start": "2026-03-26", "end": "2026-04-02", "status": "approved", "notes": "", "customDuration": 6}, {"id": 28, "mgr": 10, "start": "2026-08-24", "end": "2026-08-30", "status": "approved", "notes": "", "customDuration": 5}, {"id": 29, "mgr": 11, "start": "2026-01-01", "end": "2026-01-01", "status": "approved", "notes": "", "customDuration": 1}, {"id": 30, "mgr": 11, "start": "2026-01-30", "end": "2026-01-30", "status": "approved", "notes": "", "customDuration": 1}, {"id": 31, "mgr": 11, "start": "2026-02-06", "end": "2026-02-06", "status": "approved", "notes": "", "customDuration": 1}, {"id": 32, "mgr": 11, "start": "2026-03-13", "end": "2026-03-13", "status": "approved", "notes": "", "customDuration": 1}, {"id": 34, "mgr": 11, "start": "2026-03-31", "end": "2026-04-07", "status": "approved", "notes": "", "customDuration": 6}, {"id": 35, "mgr": 12, "start": "2026-01-01", "end": "2026-01-01", "status": "approved", "notes": "", "customDuration": 1}, {"id": 36, "mgr": 12, "start": "2026-01-05", "end": "2026-01-06", "status": "approved", "notes": "", "customDuration": 2}, {"id": 37, "mgr": 12, "start": "2026-04-10", "end": "2026-04-15", "status": "approved", "notes": "", "customDuration": 4}, {"id": 38, "mgr": 12, "start": "2026-08-31", "end": "2026-08-31", "status": "approved", "notes": "", "customDuration": 1}, {"id": 39, "mgr": 12, "start": "2026-09-21", "end": "2026-10-04", "status": "approved", "notes": "", "customDuration": 10}, {"id": 40, "mgr": 12, "start": "2026-04-09", "end": "2026-04-09", "status": "approved", "notes": "", "customDuration": 0.5}, {"id": 41, "mgr": 13, "start": "2026-01-01", "end": "2026-01-01", "status": "approved", "notes": "", "customDuration": 1}, {"id": 43, "mgr": 13, "start": "2026-03-16", "end": "2026-03-22", "status": "approved", "notes": "", "customDuration": 5}, {"id": 44, "mgr": 13, "start": "2026-05-22", "end": "2026-05-31", "status": "approved", "notes": "", "customDuration": 6}, {"id": 45, "mgr": 13, "start": "2026-07-24", "end": "2026-08-03", "status": "approved", "notes": "", "customDuration": 7}, {"id": 46, "mgr": 13, "start": "2026-02-17", "end": "2026-02-17", "status": "approved", "notes": "", "customDuration": 0.5}, {"id": 47, "mgr": 13, "start": "2026-04-10", "end": "2026-04-10", "status": "approved", "notes": "", "customDuration": 0.5}, {"id": 49, "mgr": 13, "start": "2026-01-22", "end": "2026-01-22", "status": "approved", "notes": "", "customDuration": 0.5}, {"id": 50, "mgr": 14, "start": "2026-01-12", "end": "2026-01-15", "status": "approved", "notes": "", "customDuration": 20}, {"id": 51, "mgr": 14, "start": "2026-02-23", "end": "2026-02-23", "status": "approved", "notes": "", "customDuration": 5}, {"id": 52, "mgr": 15, "start": "2026-05-12", "end": "2026-05-19", "status": "approved", "notes": "", "customDuration": 23}, {"id": 53, "mgr": 15, "start": "2026-04-17", "end": "2026-04-17", "status": "approved", "notes": "", "customDuration": 7.5}, {"id": 54, "mgr": 15, "start": "2026-05-11", "end": "2026-05-11", "status": "approved", "notes": "", "customDuration": 7.5}, {"id": 55, "mgr": 15, "start": "2026-08-21", "end": "2026-08-21", "status": "approved", "notes": "", "customDuration": 4}, {"id": 56, "mgr": 15, "start": "2026-06-19", "end": "2026-06-19", "status": "approved", "notes": "", "customDuration": 7.5}, {"id": 57, "mgr": 15, "start": "2026-04-17", "end": "2026-04-17", "status": "approved", "notes": "", "customDuration": 7.5}, {"id": 58, "mgr": 15, "start": "2026-07-13", "end": "2026-07-13", "status": "approved", "notes": "", "customDuration": 7.5}, {"id": 59, "mgr": 15, "start": "2026-07-14", "end": "2026-07-14", "status": "approved", "notes": "", "customDuration": 4}, {"id": 60, "mgr": 16, "start": "2026-01-01", "end": "2026-01-01", "status": "approved", "notes": "", "customDuration": 1}, {"id": 61, "mgr": 16, "start": "2026-06-24", "end": "2026-07-05", "status": "approved", "notes": "", "customDuration": 8}, {"id": 62, "mgr": 16, "start": "2026-01-26", "end": "2026-01-26", "status": "approved", "notes": "", "customDuration": 1}, {"id": 63, "mgr": 16, "start": "2026-01-28", "end": "2026-01-28", "status": "approved", "notes": "", "customDuration": 1}, {"id": 64, "mgr": 16, "start": "2026-04-20", "end": "2026-04-22", "status": "approved", "notes": "", "customDuration": 3}, {"id": 65, "mgr": 16, "start": "2026-03-06", "end": "2026-03-06", "status": "approved", "notes": "", "customDuration": 1}, {"id": 66, "mgr": 17, "start": "2026-01-01", "end": "2026-01-01", "status": "approved", "notes": "", "customDuration": 1}, {"id": 67, "mgr": 17, "start": "2026-06-22", "end": "2026-07-06", "status": "approved", "notes": "", "customDuration": 11}, {"id": 68, "mgr": 17, "start": "2026-10-19", "end": "2026-10-26", "status": "approved", "notes": "", "customDuration": 6}, {"id": 70, "mgr": 17, "start": "2026-03-04", "end": "2026-03-04", "status": "approved", "notes": "", "customDuration": 0.5}, {"id": 71, "mgr": 17, "start": "2026-01-19", "end": "2026-01-19", "status": "approved", "notes": "", "customDuration": 0.5}, {"id": 72, "mgr": 17, "start": "2026-03-25", "end": "2026-03-25", "status": "approved", "notes": "", "customDuration": 1}, {"id": 73, "mgr": 17, "start": "2026-03-27", "end": "2026-03-27", "status": "approved", "notes": "", "customDuration": 1}, {"id": 74, "mgr": 9, "start": "2026-06-08", "end": "2026-06-14", "status": "approved", "notes": "", "customDuration": 3}];
 
 // ─── JSONBin Cloud Storage ───────────────────────────────
 const JSONBIN_BIN_ID = '69e73e1a36566621a8d69f2a';
 const JSONBIN_KEY = '$2a$10$xKsVPGYva55CZIP4jyG/du9z.j/QwoAHXpUQnf5qK57T7aDqwS/UW';
 const JSONBIN_URL = `https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`;
+
+let cloudAvailable = false;
+
+function setCloudStatus(state) {
+  // state: 'ok' | 'warn' | 'err'
+  const el = document.getElementById('cloudStatusBar');
+  if (!el) return;
+  el.className = 'cloud-status ' + state;
+  if (state === 'ok') el.innerHTML = '&#9679; Cloud sync active';
+  else if (state === 'warn') el.innerHTML = '&#9679; Local only &mdash; cloud offline';
+  else el.innerHTML = '&#9679; Cloud unavailable';
+  cloudAvailable = (state === 'ok');
+}
 
 function showLoadingScreen(msg) {
   let el = document.getElementById('loadingScreen');
@@ -935,8 +853,11 @@ function hideLoadingScreen() {
   if(el) el.style.display = 'none';
 }
 
+// ─── FIXED loadData: cloud → localStorage → defaults ────
 async function loadData() {
   showLoadingScreen('Loading LeaveDesk...');
+
+  // 1. Try JSONBin cloud first
   try {
     const res = await fetch(JSONBIN_URL + '/latest', {
       headers: { 'X-Master-Key': JSONBIN_KEY }
@@ -949,48 +870,81 @@ async function loadData() {
         bookings = d.bookings || [];
         nextMgrId = d.nextMgrId || (Math.max(0,...managers.map(m=>m.id))+1);
         nextId = d.nextId || (Math.max(0,...(bookings.length?bookings.map(b=>b.id):[0]))+1);
+        // Also update localStorage as backup
+        try { localStorage.setItem('leavedesk_v1', JSON.stringify({managers, bookings, nextId, nextMgrId})); } catch(e){}
+        setCloudStatus('ok');
         hideLoadingScreen();
         return;
       }
     }
-  } catch(e) {}
-  // Fall back to defaults if bin is empty or unreachable
+  } catch(e) {
+    console.warn('JSONBin load failed, trying localStorage...', e);
+  }
+
+  // 2. Fall back to localStorage (keeps data safe when cloud is down)
+  try {
+    const local = localStorage.getItem('leavedesk_v1');
+    if(local) {
+      const d = JSON.parse(local);
+      if(d && d.managers && d.managers.length > 0) {
+        managers = d.managers;
+        bookings = d.bookings || [];
+        nextId = d.nextId || 74;
+        nextMgrId = d.nextMgrId || 18;
+        setCloudStatus('warn');
+        hideLoadingScreen();
+        showToast('Loaded from local storage — cloud currently offline');
+        return;
+      }
+    }
+  } catch(e) {
+    console.warn('localStorage read failed:', e);
+  }
+
+  // 3. Last resort: demo defaults
   managers = JSON.parse(JSON.stringify(DEFAULT_MANAGERS));
   bookings = JSON.parse(JSON.stringify(DEFAULT_BOOKINGS));
-  nextId = 74; nextMgrId = 18;
+  nextId = 75; nextMgrId = 18;
+  setCloudStatus('err');
   hideLoadingScreen();
 }
 
 async function saveData() {
-  // Save to localStorage as instant backup
-  try { localStorage.setItem('leavedesk_v1', JSON.stringify({managers, bookings, nextId, nextMgrId})); } catch(e) {}
-  // Save to JSONBin cloud
+  // Always save to localStorage first (instant, offline-safe)
   try {
-    await fetch(JSONBIN_URL, {
+    localStorage.setItem('leavedesk_v1', JSON.stringify({managers, bookings, nextId, nextMgrId}));
+  } catch(e) {}
+
+  // Then try cloud
+  try {
+    const res = await fetch(JSONBIN_URL, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json', 'X-Master-Key': JSONBIN_KEY },
       body: JSON.stringify({ managers, bookings, nextId, nextMgrId })
     });
+    if (res.ok) {
+      setCloudStatus('ok');
+    } else {
+      setCloudStatus('warn');
+      showToast('Saved locally — cloud sync failed (' + res.status + ')');
+    }
   } catch(e) {
-    showToast('Warning: cloud save failed — data saved locally only');
+    setCloudStatus('warn');
+    showToast('Saved locally — cloud unavailable');
   }
 }
 
 let managers, bookings, nextId, nextMgrId;
 
 // ─── Utils ───────────────────────────────────────────────
-document.getElementById('sidebarYear').textContent = year;
-loadData().then(() => { render(); });
 function initials(name) { return name.trim().split(/\s+/).map(w=>w[0]).join('').toUpperCase().slice(0,2); }
 function palette(idx) { return PALETTES[idx % PALETTES.length]; }
 function isWeekend(d) { const day = new Date(d+'T12:00:00').getDay(); return day===0||day===6; }
-// Generic workdays (Mon-Fri) — used for calendar display
 function workdays(s, e) {
   let count=0, cur=new Date(s+'T12:00:00'), end=new Date(e+'T12:00:00');
   while(cur<=end){ if(!isWeekend(cur.toISOString().slice(0,10))) count++; cur.setDate(cur.getDate()+1); }
   return count;
 }
-// Manager-specific working days — respects their schedule (e.g. Mon/Wed/Fri only)
 function mgrWorkdays(s, e, mgr) {
   const wd = mgr.workDays || [1,2,3,4,5];
   let count=0, cur=new Date(s+'T12:00:00'), end=new Date(e+'T12:00:00');
@@ -1005,7 +959,6 @@ function mgrIdx(id) { return managers.findIndex(m=>m.id===id); }
 function mgrBookings(mgrId, yr, status) {
   return bookings.filter(b => b.mgr===mgrId && b.start.startsWith(yr+'') && (!status || b.status===status));
 }
-// Hours per working day (standard 8h day)
 const HRS_PER_DAY = 8;
 function unitLabel(m, plural) {
   return m.unit==='hours' ? (plural===false?'hr':'hrs') : (plural===false?'day':'days');
@@ -1013,10 +966,7 @@ function unitLabel(m, plural) {
 function takenInUnit(mgrId, yr, mgr) {
   const m = mgr || managers.find(x=>x.id===mgrId);
   const taken = mgrBookings(mgrId,yr,'approved').reduce((s,b)=>{
-    if(b.customDuration != null) {
-      // custom duration stored directly in the manager's unit
-      return s + b.customDuration;
-    }
+    if(b.customDuration != null) return s + b.customDuration;
     const days = mgrWorkdays(b.start,b.end,m);
     return s + (m.unit==='hours' ? days*HRS_PER_DAY : days);
   }, 0);
@@ -1036,7 +986,6 @@ function fmtRemaining(mgrId, yr) {
   const t = takenInUnit(mgrId,yr,m);
   return m.allowance - t;
 }
-// Low threshold: <5 days or <40 hours
 function isLow(m, yr) {
   const rem = fmtRemaining(m.id, yr);
   return m.unit==='hours' ? rem < 40 : rem < 5;
@@ -1050,19 +999,17 @@ function isOnLeave(mgrId) {
   const t = today();
   return bookings.some(b=>b.mgr===mgrId&&b.start<=t&&b.end>=t&&b.status==='approved');
 }
-
 function bookingDuration(b, mgr) {
   const autoDays = mgrWorkdays(b.start, b.end, mgr);
   const autoVal = mgr.unit==='hours' ? autoDays*HRS_PER_DAY : autoDays;
   const dur = b.customDuration != null ? b.customDuration : autoVal;
   return { val: dur, label: `${dur} ${unitLabel(mgr, dur!==1)}`, custom: b.customDuration != null };
 }
-
 function showToast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg;
   t.classList.add('show');
-  setTimeout(()=>t.classList.remove('show'), 2400);
+  setTimeout(()=>t.classList.remove('show'), 2800);
 }
 
 // ─── Routing ─────────────────────────────────────────────
@@ -1072,7 +1019,6 @@ function showPage(page) {
     const onclick = el.getAttribute('onclick')||'';
     el.classList.toggle('active', onclick.includes(`'${page}'`));
   });
-  // Sync mobile bottom nav
   ['dashboard','calendar','bookings','managers'].forEach(p=>{
     const el = document.getElementById('mob-'+p);
     if(el) el.classList.toggle('active', p===page);
@@ -1088,7 +1034,6 @@ function changeYear(dir) {
   render();
 }
 
-// ─── Render dispatcher ───────────────────────────────────
 function render() {
   const main = document.getElementById('mainContent');
   if (currentPage==='dashboard') main.innerHTML = renderDashboard();
@@ -1106,7 +1051,6 @@ function renderDashboard() {
   const lowAlert = managers.filter(m=>isLow(m,year)).length;
   const pending = bookings.filter(b=>b.status==='pending'&&b.start.startsWith(year+'')).length;
 
-  // Upcoming bookings (next 60 days)
   const t = today();
   const future = new Date(); future.setDate(future.getDate()+60);
   const futureStr = future.toISOString().slice(0,10);
@@ -1195,9 +1139,7 @@ function renderDashboard() {
           if(!m) return '';
           const i = managers.indexOf(m);
           const pal = palette(i);
-          const days = workdays(b.start, b.end);
           const bd = bookingDuration(b, m);
-          const dUnit = bd.label;
           return `<div class="booking-item">
             <div class="booking-color" style="background:${pal.bg}"></div>
             <div class="booking-info">
@@ -1206,7 +1148,7 @@ function renderDashboard() {
               ${b.notes?`<div style="font-size:11px;color:var(--text-muted);margin-top:1px">${b.notes}</div>`:''}
             </div>
             <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
-              <span style="font-size:12px;font-family:'DM Mono',monospace;color:var(--text-muted)">${dUnit}</span>
+              <span style="font-size:12px;font-family:'DM Mono',monospace;color:var(--text-muted)">${bd.label}</span>
               <span class="badge ${b.status==='approved'?'badge-green':'badge-amber'}" style="font-size:10px;">${b.status}</span>
             </div>
           </div>`;
@@ -1311,18 +1253,15 @@ function renderCalendar() {
   const daysInMonth = m => new Date(year, m+1, 0).getDate();
   const todayStr = today();
 
-  // Build flat day list
   const days = [];
-  const monthStarts = [];
   for (let mi=0;mi<12;mi++) {
-    monthStarts.push(days.length);
     const dim = daysInMonth(mi);
     for (let d=1;d<=dim;d++) {
       days.push(`${year}-${String(mi+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`);
     }
   }
 
-  let html = `
+  return `
   <div class="page-header">
     <div>
       <div class="page-title">Calendar view</div>
@@ -1389,7 +1328,6 @@ function renderCalendar() {
       </table>
     </div>
   </div>`;
-  return html;
 }
 
 // ─── Bookings ────────────────────────────────────────────
@@ -1553,7 +1491,6 @@ function openRequestModal(mgrId) {
   const label = document.getElementById('durationAutoLabel');
   if(label) label.textContent = 'auto-calculated from dates';
   durationManuallyEdited = false;
-  // Set unit label
   const firstMgr = mgrId ? managers.find(m=>m.id===mgrId) : managers[0];
   const unitSpan = document.getElementById('bookDurationUnit');
   if(unitSpan && firstMgr) unitSpan.textContent = unitLabel(firstMgr);
@@ -1582,7 +1519,6 @@ function updateWorksOnInfo() {
   info.style.display = 'block';
   info.innerHTML = `&#128197; Works: <strong>${workdayLabel(wd)}</strong> &nbsp;&bull;&nbsp; Remaining allowance: <strong>${rem} ${unitLabel(mgr)}</strong>`;
 }
-function openAddBooking(mgrId) { openRequestModal(mgrId); }
 function editBooking(id) {
   const b = bookings.find(x=>x.id===id);
   const mgr = managers.find(m=>m.id===b.mgr);
@@ -1593,12 +1529,10 @@ function editBooking(id) {
   document.getElementById('bookStart').value = b.start;
   document.getElementById('bookEnd').value = b.end;
   document.getElementById('bookNotes').value = b.notes||'';
-  // Populate duration — use stored custom value if present, else recalculate
-  const storedDur = b.customDuration != null ? b.customDuration : null;
   const unitSpan = document.getElementById('bookDurationUnit');
   if(unitSpan && mgr) unitSpan.textContent = unitLabel(mgr);
-  if(storedDur != null) {
-    document.getElementById('bookDuration').value = storedDur;
+  if(b.customDuration != null) {
+    document.getElementById('bookDuration').value = b.customDuration;
     durationManuallyEdited = true;
     const label = document.getElementById('durationAutoLabel');
     if(label) label.textContent = 'manually set';
@@ -1659,7 +1593,6 @@ function updateDurationPreview() {
   const afterRem = Math.round((rem - val) * 10) / 10;
   preview.style.display = 'block';
   preview.innerHTML = `This request covers <strong>${val} ${ul}</strong> from your allowance &mdash; <strong>${Math.max(0, afterRem)} ${ul}</strong> will remain.`;
-  // Update conflict warning based on manual value
   const warn = document.getElementById('conflictWarn');
   warn.classList.remove('show');
   if(val > rem) { warn.textContent = `⚠ This request (${val} ${ul}) exceeds remaining allowance (${rem} ${ul})`; warn.classList.add('show'); }
@@ -1678,8 +1611,6 @@ function checkConflict() {
   const ul = unitLabel(mgr);
   const takenVal = takenInUnit(mgrId, new Date(start+'T12:00:00').getFullYear(), mgr);
   const rem = mgr.allowance - takenVal;
-
-  // Auto-fill duration only if user hasn't manually edited it
   if(!durationManuallyEdited) {
     const days = mgrWorkdays(start, end, mgr);
     const autoVal = mgr.unit==='hours' ? days*HRS_PER_DAY : days;
@@ -1690,10 +1621,7 @@ function checkConflict() {
     const label = document.getElementById('durationAutoLabel');
     if(label) label.textContent = 'auto-calculated from dates';
   }
-
-  // Update preview using current duration field value
   updateDurationPreview();
-
   const editId = parseInt(document.getElementById('editBookingId').value)||0;
   const conflict = bookings.find(b=>b.mgr===mgrId&&b.id!==editId&&!(b.end<start||b.start>end));
   if(conflict) { warn.textContent = `⚠ Overlaps with an existing booking (${fmt(conflict.start)} – ${fmt(conflict.end)})`; warn.classList.add('show'); }
@@ -1708,8 +1636,6 @@ function saveBooking() {
   if(start>end){ alert('End date must be after start date'); return; }
   const editId = parseInt(document.getElementById('editBookingId').value);
   const mgr = managers.find(m=>m.id===mgrId);
-
-  // Use manually entered duration if set, else auto-calculate
   const durInput = parseFloat(document.getElementById('bookDuration').value);
   const autoDays = mgrWorkdays(start, end, mgr);
   const autoVal = mgr.unit==='hours' ? autoDays*HRS_PER_DAY : autoDays;
@@ -1729,7 +1655,6 @@ function saveBooking() {
   closeModal('bookingModal');
   render();
 
-  // Open mailto to Alana
   if(!editId) {
     const subject = encodeURIComponent(`Holiday Request — ${mgr.name}`);
     const body = encodeURIComponent(
@@ -1752,26 +1677,16 @@ This is an automated notification from LeaveDesk.`
 }
 
 function exportForSharing() {
-  // Read the current HTML source
   const originalHtml = document.documentElement.outerHTML;
-
-  // Serialise live data
   const dataJson = JSON.stringify({ managers, bookings, nextId, nextMgrId });
-
-  // Replace the DEFAULT_MANAGERS / DEFAULT_BOOKINGS block with current data
-  // We inject a <script> tag just before </body> that overwrites defaults on load
   const injectionScript = `
 <script id="baked-data">
 (function(){
   var d = ${dataJson};
-  // Override localStorage so loadData() picks it up immediately
   try { localStorage.setItem('leavedesk_v1', JSON.stringify(d)); } catch(e){}
 })();
 <\/script>`;
-
   const exported = originalHtml.replace('</body>', injectionScript + '\n</body>');
-
-  // Download as a new file
   const blob = new Blob([exported], { type: 'text/html' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -1781,15 +1696,14 @@ function exportForSharing() {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  showToast('Exported! Drop leavedesk-shared.html into Netlify.');
+  showToast('Exported! Drop leavedesk-shared.html into your repo.');
 }
 
 function clearAllData() {
   if(!confirm('Reset everything back to the demo data? This cannot be undone.')) return;
   localStorage.removeItem('leavedesk_v1');
-  loadData();
+  loadData().then(()=>render());
   showToast('Reset to demo data');
-  render();
 }
 
 function emailAlana(id) {
