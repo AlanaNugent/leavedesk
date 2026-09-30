@@ -660,7 +660,7 @@ tbody tr:hover .actions-cell { opacity: 1; }
       </div>
       <div id="cloudStatusBar" class="cloud-status warn">&#9679; Checking cloud...</div>
       <button onclick="exportForSharing()" style="width:100%;margin-top:8px;padding:7px;background:#2C5F2E;border:none;font-size:12px;color:#fff;cursor:pointer;border-radius:6px;font-family:'DM Sans',sans-serif;font-weight:500;" onmouseover="this.style.background='#224A24'" onmouseout="this.style.background='#2C5F2E'">&#8659; Export for sharing</button>
-      <button onclick="clearAllData()" style="width:100%;margin-top:6px;padding:6px;background:none;border:none;font-size:11px;color:var(--text-faint);cursor:pointer;border-radius:6px;font-family:'DM Sans',sans-serif;" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--text-faint)'">&#x21BA; Reset to demo data</button>
+      <button onclick="clearAllData()" style="width:100%;margin-top:6px;padding:6px;background:none;border:none;font-size:11px;color:var(--text-faint);cursor:pointer;border-radius:6px;font-family:'DM Sans',sans-serif;" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--text-faint)'">&#x21BA; Reload latest from cloud</button>
     </div>
   </nav>
 
@@ -860,7 +860,7 @@ async function loadData() {
   // 1. Try JSONBin cloud first
   try {
     const res = await fetch(JSONBIN_URL + '/latest', {
-      headers: { 'X-Master-Key': JSONBIN_KEY }
+      headers: { 'X-Master-Key': JSONBIN_KEY }, cache: 'no-store'
     });
     if(res.ok) {
       const json = await res.json();
@@ -874,6 +874,7 @@ async function loadData() {
         try { localStorage.setItem('leavedesk_v1', JSON.stringify({managers, bookings, nextId, nextMgrId})); } catch(e){}
         setCloudStatus('ok');
         hideLoadingScreen();
+        if(getPending().length) { getPending().forEach(op => applyOp({get managers(){return managers},set managers(v){managers=v},get bookings(){return bookings},set bookings(v){bookings=v}}, op)); flushPending(false); }
         return;
       }
     }
@@ -893,7 +894,8 @@ async function loadData() {
         nextMgrId = d.nextMgrId || 18;
         setCloudStatus('warn');
         hideLoadingScreen();
-        showToast('Loaded from local storage — cloud currently offline');
+        updatePendingBanner();
+        showToast('Cloud offline — showing this device\'s last copy. Changes will be queued.');
         return;
       }
     }
@@ -909,30 +911,134 @@ async function loadData() {
   hideLoadingScreen();
 }
 
-async function saveData() {
-  // Always save to localStorage first (instant, offline-safe)
-  try {
-    localStorage.setItem('leavedesk_v1', JSON.stringify({managers, bookings, nextId, nextMgrId}));
-  } catch(e) {}
+// ─── SAFE SYNC ENGINE (v2) ───────────────────────────────
+// Every change is recorded as a small "operation" and queued.
+// On save we fetch the LATEST cloud copy, apply the queued operations
+// on top of it, then upload. This stops one device/tab with an old copy
+// from overwriting changes made elsewhere. If the cloud can't be reached
+// the queue is kept in this browser and retried automatically.
+const PENDING_KEY = 'leavedesk_pending_ops';
+let syncing = false;
+let lastSyncError = '';
 
-  // Then try cloud
-  try {
-    const res = await fetch(JSONBIN_URL, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json', 'X-Master-Key': JSONBIN_KEY },
-      body: JSON.stringify({ managers, bookings, nextId, nextMgrId })
-    });
-    if (res.ok) {
-      setCloudStatus('ok');
-    } else {
-      setCloudStatus('warn');
-      showToast('Saved locally — cloud sync failed (' + res.status + ')');
-    }
-  } catch(e) {
-    setCloudStatus('warn');
-    showToast('Saved locally — cloud unavailable');
+function getPending() {
+  try { return JSON.parse(localStorage.getItem(PENDING_KEY) || '[]'); } catch(e) { return []; }
+}
+function setPending(ops) {
+  try { localStorage.setItem(PENDING_KEY, JSON.stringify(ops)); } catch(e) {}
+}
+function newId() { return Date.now() * 100 + Math.floor(Math.random() * 100); }
+
+function applyOp(d, op) {
+  const p = op.payload;
+  switch(op.type) {
+    case 'addBooking':
+      if(!d.bookings.some(b => b.id === p.id)) d.bookings.push(p); break;
+    case 'updateBooking': {
+      const b = d.bookings.find(x => x.id === p.id);
+      if(b) Object.assign(b, p); break; }
+    case 'deleteBooking':
+      d.bookings = d.bookings.filter(b => b.id !== p.id); break;
+    case 'addManager':
+      if(!d.managers.some(m => m.id === p.id)) d.managers.push(p); break;
+    case 'updateManager': {
+      const m = d.managers.find(x => x.id === p.id);
+      if(m) Object.assign(m, p); break; }
+    case 'deleteManager':
+      d.managers = d.managers.filter(m => m.id !== p.id);
+      d.bookings = d.bookings.filter(b => b.mgr !== p.id); break;
+  }
+  return d;
+}
+
+function writeLocalBackup() {
+  try { localStorage.setItem('leavedesk_v1', JSON.stringify({managers, bookings, nextId, nextMgrId})); } catch(e){}
+}
+
+function updatePendingBanner() {
+  const n = getPending().length;
+  const el = document.getElementById('cloudStatusBar');
+  if(!el) return;
+  if(n > 0) {
+    el.className = 'cloud-status err';
+    el.innerHTML = `&#9679; ${n} change${n>1?'s':''} NOT yet saved to cloud` + (lastSyncError ? ` (${lastSyncError})` : '') + ' &mdash; <u style="cursor:pointer" onclick="flushPending(true)">retry</u>';
+    cloudAvailable = false;
   }
 }
+
+// Record a change: apply it on screen immediately, queue it, then sync.
+async function commit(op) {
+  const ops = getPending(); ops.push(op); setPending(ops);
+  applyOp({ get managers(){return managers}, set managers(v){managers=v},
+            get bookings(){return bookings}, set bookings(v){bookings=v} }, op);
+  writeLocalBackup();
+  render();
+  return flushPending(false);
+}
+
+// Push queued changes on top of the latest cloud copy.
+async function flushPending(manual) {
+  if(syncing) { await new Promise(r => setTimeout(r, 300)); return flushPending(manual); }
+  const ops = getPending();
+  if(ops.length === 0) { setCloudStatus('ok'); return true; }
+  syncing = true;
+  try {
+    const res = await fetch(JSONBIN_URL + '/latest', { headers: { 'X-Master-Key': JSONBIN_KEY }, cache: 'no-store' });
+    if(!res.ok) throw new Error('read ' + res.status);
+    const json = await res.json();
+    const d = json.record;
+    if(!d || !Array.isArray(d.managers) || d.managers.length === 0) throw new Error('cloud copy empty');
+    d.bookings = d.bookings || [];
+    ops.forEach(op => applyOp(d, op));
+    const put = await fetch(JSONBIN_URL, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'X-Master-Key': JSONBIN_KEY },
+      body: JSON.stringify({ managers: d.managers, bookings: d.bookings, nextId: d.nextId||nextId, nextMgrId: d.nextMgrId||nextMgrId })
+    });
+    if(!put.ok) throw new Error('save ' + put.status);
+    // Success: adopt the merged cloud copy and clear only the ops we sent
+    managers = d.managers; bookings = d.bookings;
+    setPending(getPending().slice(ops.length));
+    writeLocalBackup();
+    lastSyncError = '';
+    setCloudStatus('ok');
+    render();
+    if(manual) showToast('Saved to cloud');
+    syncing = false;
+    if(getPending().length) return flushPending(false);
+    return true;
+  } catch(e) {
+    console.warn('Cloud sync failed:', e);
+    lastSyncError = e.message || 'offline';
+    syncing = false;
+    updatePendingBanner();
+    showToast('NOT saved to cloud (' + lastSyncError + ') — kept on this device, will retry');
+    return false;
+  }
+}
+
+// Legacy name kept so nothing else breaks — now just retries the queue.
+async function saveData() { return flushPending(false); }
+
+// Refresh from cloud when the page regains focus (stops stale screens)
+async function refreshFromCloud() {
+  if(syncing || getPending().length) return;
+  if(document.querySelector('.overlay.open')) return; // don't disturb an open form
+  try {
+    const res = await fetch(JSONBIN_URL + '/latest', { headers: { 'X-Master-Key': JSONBIN_KEY }, cache: 'no-store' });
+    if(!res.ok) return;
+    const d = (await res.json()).record;
+    if(d && d.managers && d.managers.length) {
+      managers = d.managers; bookings = d.bookings || [];
+      writeLocalBackup(); setCloudStatus('ok'); render();
+    }
+  } catch(e) {}
+}
+window.addEventListener('focus', () => { getPending().length ? flushPending(false) : refreshFromCloud(); });
+setInterval(() => { getPending().length ? flushPending(false) : refreshFromCloud(); }, 60000);
+window.addEventListener('beforeunload', e => {
+  if(getPending().length) { e.preventDefault(); e.returnValue = 'Some changes have not saved to the cloud yet.'; }
+});
 
 let managers, bookings, nextId, nextMgrId;
 
@@ -1455,25 +1561,19 @@ function saveManager() {
   if(!name){ alert('Please enter a name'); return; }
   if(workDays.length===0){ alert('Please select at least one working day'); return; }
   const editId = parseInt(document.getElementById('editMgrId').value);
-  if(editId) {
-    const m = managers.find(x=>x.id===editId);
-    Object.assign(m,{name,dept,title,allowance,unit,workDays});
-    showToast('Manager updated');
-  } else {
-    managers.push({id:nextMgrId++,name,dept,title,allowance,unit,workDays});
-    showToast('Manager added');
-  }
-  saveData();
   closeModal('managerModal');
-  render();
+  if(editId) {
+    commit({type:'updateManager', payload:{id:editId,name,dept,title,allowance,unit,workDays}});
+    showToast('Manager updated — saving…');
+  } else {
+    commit({type:'addManager', payload:{id:newId(),name,dept,title,allowance,unit,workDays}});
+    showToast('Manager added — saving…');
+  }
 }
 function deleteManager(id) {
   if(!confirm('Remove this manager and all their bookings?')) return;
-  managers = managers.filter(m=>m.id!==id);
-  bookings = bookings.filter(b=>b.mgr!==id);
-  showToast('Manager removed');
-  saveData();
-  render();
+  commit({type:'deleteManager', payload:{id}});
+  showToast('Manager removed — saving…');
 }
 
 function openRequestModal(mgrId) {
@@ -1555,18 +1655,13 @@ function editBooking(id) {
   checkConflict();
 }
 function approveBooking(id) {
-  const b = bookings.find(x=>x.id===id);
-  b.status='approved';
-  showToast('Booking approved');
-  saveData();
-  render();
+  commit({type:'updateBooking', payload:{id, status:'approved'}});
+  showToast('Booking approved — saving…');
 }
 function deleteBooking(id) {
   if(!confirm('Delete this booking?')) return;
-  bookings = bookings.filter(b=>b.id!==id);
-  showToast('Booking deleted');
-  saveData();
-  render();
+  commit({type:'deleteBooking', payload:{id}});
+  showToast('Booking deleted — saving…');
 }
 
 let durationManuallyEdited = false;
@@ -1627,7 +1722,7 @@ function checkConflict() {
   if(conflict) { warn.textContent = `⚠ Overlaps with an existing booking (${fmt(conflict.start)} – ${fmt(conflict.end)})`; warn.classList.add('show'); }
 }
 
-function saveBooking() {
+async function saveBooking() {
   const mgrId = parseInt(document.getElementById('bookMgr').value);
   const start = document.getElementById('bookStart').value;
   const end = document.getElementById('bookEnd').value;
@@ -1642,18 +1737,17 @@ function saveBooking() {
   const customDuration = (!isNaN(durInput) && durInput > 0) ? durInput : autoVal;
   const dUnit = `${customDuration} ${unitLabel(mgr, customDuration!==1)}`;
 
-  if(editId) {
-    const b = bookings.find(x=>x.id===editId);
-    Object.assign(b,{mgr:mgrId,start,end,status:'pending',notes,customDuration});
-    showToast('Request updated — awaiting approval');
-  } else {
-    bookings.push({id:nextId++,mgr:mgrId,start,end,status:'pending',notes,customDuration});
-    showToast('Request submitted — email opening for Alana');
-  }
   durationManuallyEdited = false;
-  saveData();
   closeModal('bookingModal');
-  render();
+  let saved;
+  if(editId) {
+    // Keep the booking's existing status (an approved booking stays approved when corrected)
+    saved = await commit({type:'updateBooking', payload:{id:editId,mgr:mgrId,start,end,notes,customDuration}});
+    showToast(saved ? 'Booking updated and saved' : 'Booking updated on this device — cloud save pending');
+  } else {
+    saved = await commit({type:'addBooking', payload:{id:newId(),mgr:mgrId,start,end,status:'pending',notes,customDuration}});
+    showToast(saved ? 'Request saved — email opening for Alana' : 'Request kept on this device — cloud save pending');
+  }
 
   if(!editId) {
     const subject = encodeURIComponent(`Holiday Request — ${mgr.name}`);
@@ -1700,10 +1794,9 @@ function exportForSharing() {
 }
 
 function clearAllData() {
-  if(!confirm('Reset everything back to the demo data? This cannot be undone.')) return;
-  localStorage.removeItem('leavedesk_v1');
-  loadData().then(()=>render());
-  showToast('Reset to demo data');
+  if(getPending().length && !confirm('There are changes on this device not yet saved to the cloud. Reloading will try to save them first. Continue?')) return;
+  flushPending(true).then(()=>refreshFromCloud());
+  showToast('Reloading latest data from cloud…');
 }
 
 function emailAlana(id) {
