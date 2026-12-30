@@ -600,6 +600,55 @@ tbody tr:hover .actions-cell { opacity: 1; }
 .cloud-status.ok { background: var(--accent-light); color: var(--accent); }
 .cloud-status.warn { background: var(--amber-light); color: var(--amber); }
 .cloud-status.err { background: var(--red-light); color: var(--red); }
+
+/* 2027 update */
+body:not(.is-admin) .admin-only { display: none !important; }
+#calTip { position: fixed; z-index: 900; background: #1A1916; color: #fff; border-radius: 10px; padding: 10px 13px; font-size: 12.5px; line-height: 1.5; max-width: 290px; pointer-events: none; display: none; box-shadow: var(--shadow-lg); }
+#calTip .tt-name { font-weight: 600; font-size: 13.5px; }
+#calTip .tt-day { color: #C9C7C0; }
+#calTip .tt-bk { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.18); }
+#calTip .tt-strong { font-weight: 600; }
+.cal-day[data-m] { cursor: pointer; }
+.cal-day.faint { opacity: 0.25 !important; }
+.cal-month .cal-day { width: auto; min-width: 24px; height: 30px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: #fff; }
+.cal-month th { text-align: center; }
+.cal-month .cal-day.part span { color: var(--text); background: rgba(255,255,255,0.88); border-radius: 3px; padding: 0 2px; font-size: 10px; line-height: 1.3; }
+.modal .form-row-2 { margin-bottom: 1rem; }
+.admin-btn { width: 100%; margin-top: 8px; padding: 7px; background: var(--surface2); border: none; font-size: 12px; color: var(--text); cursor: pointer; border-radius: 6px; font-family: 'DM Sans', sans-serif; font-weight: 500; }
+.mobile-admin { background: none; border: 1px solid var(--border-med); border-radius: 6px; font-size: 12px; padding: 4px 8px; color: var(--text); font-family: 'DM Sans', sans-serif; }
+.check-row { display: flex; align-items: center; gap: 8px; font-size: 13.5px; margin-bottom: 8px; cursor: pointer; }
+.dh-grid { display: grid; grid-template-columns: repeat(6,1fr); gap: 6px; }
+.dh-grid label { font-size: 11px; color: var(--text-muted); text-align: center; }
+.dh-grid input { padding: 6px 4px; text-align: center; }
+
+#printArea { display: none; }
+@media print {
+  @page { size: A4 landscape; margin: 10mm; }
+  html, body { height: auto !important; overflow: visible !important; background: #fff !important; }
+  body > *:not(#printArea) { display: none !important; }
+  #printArea { display: block !important; font-family: 'DM Sans', Arial, sans-serif; color: #1A1916; }
+  #printArea * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .pm { break-after: page; }
+  .pm:last-child { break-after: auto; }
+  .pm-head { background: #1B2F6E; color: #fff; padding: 8px 14px; display: flex; justify-content: space-between; align-items: baseline; border-bottom: 4px solid #C6007E; }
+  .pm-head b { font-size: 18px; } .pm-head span { font-size: 11px; }
+  .pm-key { font-size: 10px; margin: 6px 0; color: #444; }
+  .pm table { border-collapse: collapse; width: 100%; font-size: 10px; line-height: 1.2; }
+  .pm th, .pm td { border: 1px solid #C0CDE8; padding: 3px 5px; text-align: left; position: static; background: none; color: #1A1916; text-transform: none; letter-spacing: 0; }
+  .pm th { background: #EEF4FB; color: #1B2F6E; font-weight: 600; font-size: 10px; }
+  .pm-grid { table-layout: fixed; }
+  .pm-grid th, .pm-grid td { text-align: center; padding: 2px 0; height: 17px; }
+  .pm-grid th:first-child, .pm-grid td:first-child { width: 136px; text-align: left; padding-left: 5px; font-weight: 600; white-space: nowrap; }
+  .pm-grid td.we, .pm-grid th.we { background: #E4E4E4; }
+  .pm-grid td.a { background: #0072CE; color: #fff; font-weight: 700; }
+  .pm-grid td.h { background: #A9D3F5; font-weight: 700; }
+  .pm-grid td.p { background: #FBE0F0; color: #C6007E; font-weight: 700; }
+  .pm tbody tr:last-child td { border-bottom: 1px solid #C0CDE8; }
+  .pm-grid td.n { background: #DCEBF8; }
+  .pm-list { margin-top: 8px; }
+  .pm tr { break-inside: avoid; }
+  .pm thead { display: table-header-group; }
+}
 </style>
 </head>
 <body>
@@ -607,6 +656,7 @@ tbody tr:hover .actions-cell { opacity: 1; }
 <div class="app">
   <div class="mobile-topbar">
     <div class="mobile-logo">&#127807; LeaveDesk</div>
+    <button class="mobile-admin" id="adminBtnMob" onclick="openAdmin()">&#128274; Admin</button>
     <div class="mobile-year">
       <button class="mobile-year-btn" onclick="changeYear(-1)">&#8249;</button>
       <span class="mobile-year-val" id="mobileYear">2026</span>
@@ -641,7 +691,7 @@ tbody tr:hover .actions-cell { opacity: 1; }
         <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><circle cx="6" cy="5" r="3" fill="currentColor" opacity=".8"/><path d="M1 13c0-2.761 2.239-5 5-5s5 2.239 5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".8"/><circle cx="12" cy="5" r="2" fill="currentColor" opacity=".5"/><path d="M14 13c0-1.657-.895-3-2-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".5"/></svg>
         Managers
       </button>
-      <button class="nav-item" onclick="openAddManager()">
+      <button class="nav-item admin-only" onclick="openAddManager()">
         <svg class="nav-icon" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="6" r="3.5" stroke="currentColor" stroke-width="1.5"/><path d="M2 14c0-2.5 2-4.5 5-4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M12 10v4M10 12h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
         Add Manager
       </button>
@@ -659,6 +709,7 @@ tbody tr:hover .actions-cell { opacity: 1; }
         <button class="year-btn" onclick="changeYear(1)">&#8250;</button>
       </div>
       <div id="cloudStatusBar" class="cloud-status warn">&#9679; Checking cloud...</div>
+      <button class="admin-btn" id="adminBtn" onclick="openAdmin()">&#128274; Admin sign-in</button>
       <button onclick="exportForSharing()" style="width:100%;margin-top:8px;padding:7px;background:#2C5F2E;border:none;font-size:12px;color:#fff;cursor:pointer;border-radius:6px;font-family:'DM Sans',sans-serif;font-weight:500;" onmouseover="this.style.background='#224A24'" onmouseout="this.style.background='#2C5F2E'">&#8659; Export for sharing</button>
       <button onclick="clearAllData()" style="width:100%;margin-top:6px;padding:6px;background:none;border:none;font-size:11px;color:var(--text-faint);cursor:pointer;border-radius:6px;font-family:'DM Sans',sans-serif;" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--text-faint)'">&#x21BA; Reload latest from cloud</button>
     </div>
@@ -715,15 +766,15 @@ tbody tr:hover .actions-cell { opacity: 1; }
       </div>
     </div>
     <div class="form-row">
-      <label class="form-label">Annual Holiday Allowance</label>
+      <label class="form-label" id="mgrAllowLabel">Annual Holiday Allowance</label>
       <div style="display:grid;grid-template-columns:1fr auto;gap:8px;">
-        <input class="form-input" id="mgrAllowance" type="number" value="25" min="1" max="9999">
-        <select class="form-select" id="mgrUnit" style="width:90px;">
+        <input class="form-input" id="mgrAllowance" type="number" value="25" min="1" max="9999" step="any">
+        <select class="form-select" id="mgrUnit" style="width:90px;" onchange="toggleDayHours()">
           <option value="days">Days</option>
           <option value="hours">Hours</option>
         </select>
       </div>
-      <div class="form-hint">Working days only, excluding weekends. 1 day = 8 hours.</div>
+      <div class="form-hint" id="mgrAllowHint"></div>
     </div>
     <div class="form-row">
       <label class="form-label">Working Days</label>
@@ -736,6 +787,11 @@ tbody tr:hover .actions-cell { opacity: 1; }
         <label style="display:flex;align-items:center;gap:4px;font-size:13px;cursor:pointer;padding:5px 10px;border:1px solid var(--border-med);border-radius:6px;"><input type="checkbox" id="wd6" value="6"> Sat</label>
       </div>
       <div class="form-hint">Select the days this person works each week.</div>
+    </div>
+    <div class="form-row" id="dayHoursRow" style="display:none;">
+      <label class="form-label">Hours worked each day</label>
+      <div class="dh-grid"><label>Mon<input class="form-input" id="dh1" type="number" min="0" max="24" step="any"></label><label>Tue<input class="form-input" id="dh2" type="number" min="0" max="24" step="any"></label><label>Wed<input class="form-input" id="dh3" type="number" min="0" max="24" step="any"></label><label>Thu<input class="form-input" id="dh4" type="number" min="0" max="24" step="any"></label><label>Fri<input class="form-input" id="dh5" type="number" min="0" max="24" step="any"></label><label>Sat<input class="form-input" id="dh6" type="number" min="0" max="24" step="any"></label></div>
+      <div class="form-hint">Paid hours, used to work out how much leave each day off uses.</div>
     </div>
     </div>
     <div class="modal-actions">
@@ -765,6 +821,23 @@ tbody tr:hover .actions-cell { opacity: 1; }
         <input class="form-input" id="bookEnd" type="date" onchange="checkConflict()">
       </div>
     </div>
+    <div class="form-row">
+      <label class="form-label">Full or Part Day</label>
+      <select class="form-select" id="bookPart" onchange="onPartChange()">
+        <option value="full">Full day(s)</option>
+        <option value="am">Half day &ndash; morning off</option>
+        <option value="pm">Half day &ndash; afternoon off</option>
+        <option value="times">Part day &ndash; choose times</option>
+        <option value="unset">Part day &ndash; times not recorded</option>
+      </select>
+      <div id="partTimes" style="display:none;margin-top:8px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div><label class="form-label" for="bookFrom">Off from</label><input class="form-input" id="bookFrom" type="time" onchange="onPartChange()"></div>
+          <div><label class="form-label" for="bookTo">Off until</label><input class="form-input" id="bookTo" type="time" onchange="onPartChange()"></div>
+        </div>
+      </div>
+      <div class="form-hint" id="partHint"></div>
+    </div>
     <div id="dayPreview" style="display:none;background:var(--accent-light);border-radius:var(--radius);padding:9px 14px;font-size:13px;color:var(--accent);margin-bottom:8px;"></div>
     <div class="form-row">
       <label class="form-label" style="display:flex;align-items:center;justify-content:space-between;">
@@ -772,7 +845,7 @@ tbody tr:hover .actions-cell { opacity: 1; }
         <span id="durationAutoLabel" style="font-size:11px;color:var(--text-faint);font-weight:400;letter-spacing:0;">auto-calculated from dates</span>
       </label>
       <div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;">
-        <input class="form-input" id="bookDuration" type="number" min="0.5" step="0.5" placeholder="e.g. 3" oninput="onDurationEdit()">
+        <input class="form-input" id="bookDuration" type="number" min="0.25" step="0.25" placeholder="e.g. 3" oninput="onDurationEdit()">
         <span id="bookDurationUnit" style="font-size:13px;color:var(--text-muted);min-width:36px;"></span>
       </div>
       <div class="form-hint">Auto-filled from your dates &mdash; edit if your hours vary day to day.</div>
@@ -793,6 +866,47 @@ tbody tr:hover .actions-cell { opacity: 1; }
   </div>
 </div>
 
+<div class="overlay" id="adminModal">
+  <div class="modal">
+    <h3 id="adminTitle">Admin sign-in</h3>
+    <div class="modal-inner-scroll">
+      <p id="adminText" style="font-size:13.5px;color:var(--text-muted);margin-bottom:1rem;"></p>
+      <div id="adminFields">
+        <div class="form-row"><label class="form-label" for="adminPass">Passcode</label>
+          <input class="form-input" id="adminPass" type="password" autocomplete="off" onkeydown="if(event.key==='Enter')submitAdmin()"></div>
+        <div class="form-row" id="adminPass2Row"><label class="form-label" for="adminPass2">Type it again</label>
+          <input class="form-input" id="adminPass2" type="password" autocomplete="off" onkeydown="if(event.key==='Enter')submitAdmin()"></div>
+      </div>
+      <div class="conflict-warning" id="adminErr"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('adminModal')">Cancel</button>
+      <button class="btn btn-secondary" id="adminChange" onclick="adminMode('create')">Change passcode</button>
+      <button class="btn btn-primary" id="adminGo" onclick="submitAdmin()">Sign in</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="printModal">
+  <div class="modal">
+    <h3>Print leave by month</h3>
+    <div class="modal-inner-scroll">
+      <div class="form-row-2">
+        <div class="form-row" style="margin:0"><label class="form-label" for="printFrom">From</label><select class="form-select" id="printFrom"></select></div>
+        <div class="form-row" style="margin:0"><label class="form-label" for="printTo">To</label><select class="form-select" id="printTo"></select></div>
+      </div>
+      <div class="form-hint" style="margin:8px 0 14px;">Each month starts on its own A4 landscape page.</div>
+      <label class="check-row"><input type="checkbox" id="printPending" checked> Include requests still waiting for approval</label>
+      <label class="check-row admin-only"><input type="checkbox" id="printNotes"> Include reasons and notes (these can be private)</label>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('printModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="doPrint()">Print</button>
+    </div>
+  </div>
+</div>
+
+<div id="calTip" role="tooltip"></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -816,6 +930,32 @@ let searchQ = '';
 
 const DEFAULT_MANAGERS = [{"id": 8, "name": "Alana Nugent", "dept": "SMT", "title": "", "allowance": 30, "unit": "days", "workDays": [1, 2, 3, 4, 5]}, {"id": 9, "name": "Alison Crosbie", "dept": "Finance", "title": "", "allowance": 17, "unit": "days", "workDays": [2, 3, 4]}, {"id": 10, "name": "Amanda Walsh", "dept": "DCM", "title": "", "allowance": 28, "unit": "days", "workDays": [1, 2, 3, 4, 5]}, {"id": 11, "name": "Christopher Downes", "dept": "SMT", "title": "", "allowance": 28, "unit": "days", "workDays": [1, 2, 3, 4, 5]}, {"id": 12, "name": "Emma Hanna", "dept": "SMT", "title": "", "allowance": 28, "unit": "days", "workDays": [1, 2, 3, 4, 5]}, {"id": 13, "name": "Gulnaz Amjad", "dept": "DCM", "title": "", "allowance": 31, "unit": "days", "workDays": [1, 2, 3, 4, 5]}, {"id": 14, "name": "Joanne Faulkner", "dept": "SMT", "title": "", "allowance": 112, "unit": "hours", "workDays": [1, 3, 4]}, {"id": 15, "name": "Melissa Dempster", "dept": "DCM", "title": "", "allowance": 110.5, "unit": "hours", "workDays": [1, 2, 4, 5]}, {"id": 16, "name": "Roxanne Abel", "dept": "SMT", "title": "", "allowance": 32, "unit": "days", "workDays": [1, 2, 3, 4, 5]}, {"id": 17, "name": "Susan Currie", "dept": "SMT", "title": "", "allowance": 28, "unit": "days", "workDays": [1, 2, 3, 4, 5]}];
 const DEFAULT_BOOKINGS = [{"id":12,"mgr":8,"start":"2026-01-01","end":"2026-01-01","status":"approved","notes":""},{"id":13,"mgr":8,"start":"2026-01-15","end":"2026-01-16","status":"approved","notes":""},{"id":14,"mgr":8,"start":"2026-03-09","end":"2026-03-09","status":"approved","notes":"","customDuration":1},{"id":15,"mgr":8,"start":"2026-04-10","end":"2026-04-10","status":"approved","notes":"","customDuration":1},{"id":16,"mgr":8,"start":"2026-10-12","end":"2026-10-23","status":"approved","notes":"","customDuration":10},{"id":17,"mgr":9,"start":"2026-01-08","end":"2026-01-08","status":"approved","notes":"","customDuration":1},{"id":18,"mgr":9,"start":"2026-03-02","end":"2026-03-06","status":"approved","notes":"","customDuration":3},{"id":20,"mgr":9,"start":"2026-03-27","end":"2026-03-27","status":"approved","notes":"","customDuration":1},{"id":21,"mgr":10,"start":"2026-01-01","end":"2026-01-01","status":"approved","notes":"","customDuration":1},{"id":22,"mgr":10,"start":"2026-01-19","end":"2026-01-22","status":"approved","notes":"","customDuration":4},{"id":23,"mgr":10,"start":"2026-05-04","end":"2026-05-08","status":"approved","notes":"","customDuration":5},{"id":24,"mgr":10,"start":"2026-02-13","end":"2026-02-16","status":"approved","notes":"","customDuration":2},{"id":26,"mgr":10,"start":"2026-02-06","end":"2026-02-06","status":"approved","notes":"","customDuration":0.5},{"id":27,"mgr":10,"start":"2026-03-26","end":"2026-04-02","status":"approved","notes":"","customDuration":6},{"id":28,"mgr":10,"start":"2026-08-24","end":"2026-08-30","status":"approved","notes":"","customDuration":5},{"id":29,"mgr":11,"start":"2026-01-01","end":"2026-01-01","status":"approved","notes":"","customDuration":1},{"id":30,"mgr":11,"start":"2026-01-30","end":"2026-01-30","status":"approved","notes":"","customDuration":1},{"id":31,"mgr":11,"start":"2026-02-06","end":"2026-02-06","status":"approved","notes":"","customDuration":1},{"id":32,"mgr":11,"start":"2026-03-13","end":"2026-03-13","status":"approved","notes":"","customDuration":1},{"id":34,"mgr":11,"start":"2026-03-31","end":"2026-04-07","status":"approved","notes":"","customDuration":6},{"id":35,"mgr":12,"start":"2026-01-01","end":"2026-01-01","status":"approved","notes":"","customDuration":1},{"id":36,"mgr":12,"start":"2026-01-05","end":"2026-01-06","status":"approved","notes":"","customDuration":2},{"id":37,"mgr":12,"start":"2026-04-10","end":"2026-04-15","status":"approved","notes":"","customDuration":4},{"id":38,"mgr":12,"start":"2026-08-31","end":"2026-08-31","status":"approved","notes":"","customDuration":1},{"id":39,"mgr":12,"start":"2026-09-21","end":"2026-10-04","status":"approved","notes":"","customDuration":10},{"id":40,"mgr":12,"start":"2026-04-09","end":"2026-04-09","status":"approved","notes":"","customDuration":0.5},{"id":41,"mgr":13,"start":"2026-01-01","end":"2026-01-01","status":"approved","notes":"","customDuration":1},{"id":43,"mgr":13,"start":"2026-03-16","end":"2026-03-22","status":"approved","notes":"","customDuration":5},{"id":44,"mgr":13,"start":"2026-05-25","end":"2026-05-31","status":"approved","notes":"","customDuration":5},{"id":45,"mgr":13,"start":"2026-07-24","end":"2026-08-03","status":"approved","notes":"","customDuration":7},{"id":46,"mgr":13,"start":"2026-02-17","end":"2026-02-17","status":"approved","notes":"","customDuration":0.5},{"id":47,"mgr":13,"start":"2026-04-10","end":"2026-04-10","status":"approved","notes":"","customDuration":0.5},{"id":49,"mgr":13,"start":"2026-01-22","end":"2026-01-22","status":"approved","notes":"","customDuration":0.5},{"id":50,"mgr":14,"start":"2026-01-12","end":"2026-01-15","status":"approved","notes":"","customDuration":20},{"id":51,"mgr":14,"start":"2026-02-23","end":"2026-02-23","status":"approved","notes":"","customDuration":5},{"id":52,"mgr":15,"start":"2026-05-12","end":"2026-05-19","status":"approved","notes":"","customDuration":23},{"id":53,"mgr":15,"start":"2026-04-17","end":"2026-04-17","status":"approved","notes":"","customDuration":7.5},{"id":54,"mgr":15,"start":"2026-05-11","end":"2026-05-11","status":"approved","notes":"","customDuration":7.5},{"id":55,"mgr":15,"start":"2026-08-21","end":"2026-08-21","status":"approved","notes":"","customDuration":4},{"id":56,"mgr":15,"start":"2026-06-19","end":"2026-06-19","status":"approved","notes":"","customDuration":7.5},{"id":57,"mgr":15,"start":"2026-04-17","end":"2026-04-17","status":"approved","notes":"","customDuration":7.5},{"id":58,"mgr":15,"start":"2026-07-13","end":"2026-07-13","status":"approved","notes":"","customDuration":7.5},{"id":59,"mgr":15,"start":"2026-07-14","end":"2026-07-14","status":"approved","notes":"","customDuration":4},{"id":60,"mgr":16,"start":"2026-01-01","end":"2026-01-01","status":"approved","notes":"","customDuration":1},{"id":61,"mgr":16,"start":"2026-06-24","end":"2026-07-05","status":"approved","notes":"","customDuration":8},{"id":62,"mgr":16,"start":"2026-01-26","end":"2026-01-26","status":"approved","notes":"","customDuration":1},{"id":63,"mgr":16,"start":"2026-01-28","end":"2026-01-28","status":"approved","notes":"","customDuration":1},{"id":64,"mgr":16,"start":"2026-04-20","end":"2026-04-22","status":"approved","notes":"","customDuration":3},{"id":65,"mgr":16,"start":"2026-03-06","end":"2026-03-06","status":"approved","notes":"","customDuration":1},{"id":66,"mgr":17,"start":"2026-01-01","end":"2026-01-01","status":"approved","notes":"","customDuration":1},{"id":67,"mgr":17,"start":"2026-06-22","end":"2026-07-06","status":"approved","notes":"","customDuration":11},{"id":68,"mgr":17,"start":"2026-10-19","end":"2026-10-26","status":"approved","notes":"","customDuration":6},{"id":70,"mgr":17,"start":"2026-03-04","end":"2026-03-04","status":"approved","notes":"","customDuration":0.5},{"id":71,"mgr":17,"start":"2026-01-19","end":"2026-01-19","status":"approved","notes":"","customDuration":0.5},{"id":72,"mgr":17,"start":"2026-03-25","end":"2026-03-25","status":"approved","notes":"","customDuration":1},{"id":73,"mgr":17,"start":"2026-03-27","end":"2026-03-27","status":"approved","notes":"","customDuration":1},{"id":74,"mgr":9,"start":"2026-06-08","end":"2026-06-14","status":"approved","notes":"","customDuration":3},{"id":75,"mgr":16,"start":"2026-05-25","end":"2026-05-25","status":"approved","notes":"","customDuration":1},{"id":76,"mgr":16,"start":"2026-06-08","end":"2026-06-08","status":"approved","notes":"","customDuration":1},{"id":77,"mgr":11,"start":"2026-05-25","end":"2026-05-25","status":"approved","notes":"","customDuration":0.5},{"id":78,"mgr":17,"start":"2026-05-25","end":"2026-05-25","status":"approved","notes":"","customDuration":1},{"id":79,"mgr":14,"start":"2026-05-25","end":"2026-05-31","status":"approved","notes":"","customDuration":15}];
+
+// ─── Entitlement by year ─────────────────────────────────
+// Figures that apply FROM the given year. Earlier years keep the allowance
+// stored on each person's record. A figure saved in the app (Edit) wins.
+const YEAR_ENTITLEMENTS = {
+  2027: {
+    8:  { allowance: 31,     unit: 'days'  },  // Alana
+    9:  { allowance: 17,     unit: 'days'  },  // Alison
+    10: { allowance: 28,     unit: 'days'  },  // Amanda
+    11: { allowance: 207.35, unit: 'hours' },  // Christopher: 35.75 x 5.6 = 200.2, + 7.15 long service day
+    12: { allowance: 28,     unit: 'days'  },  // Emma
+    13: { allowance: 32,     unit: 'days'  },  // Gulnaz
+    14: { allowance: 112,    unit: 'hours' },  // Joanne
+    15: { allowance: 116.83, unit: 'hours' },  // Melissa: 110.5 + 6.33 (19 hrs / 3 days)
+    16: { allowance: 33,     unit: 'days'  },  // Roxanne
+    17: { allowance: 28,     unit: 'days'  }   // Susan
+  }
+};
+// Paid hours per weekday (1 = Mon). Can be changed in the app with Edit.
+const DAY_HOURS = {
+  11: { 1: 8.5, 2: 8.5, 3: 6.25, 4: 6.25, 5: 6.25 },
+  15: { 1: 7.5, 2: 4, 4: 4, 5: 7.5 }
+};
+// Works only one of these days in any week (Melissa: Tuesday OR Thursday)
+const ONE_OF_DAYS = { 15: [2, 4] };
+const ADMIN_ID = 8;  // Alana's record holds the admin passcode check
 
 // ─── JSONBin Cloud Storage ───────────────────────────────
 const JSONBIN_BIN_ID = '69e73e1a36566621a8d69f2a';
@@ -1069,32 +1209,67 @@ const HRS_PER_DAY = 8;
 function unitLabel(m, plural) {
   return m.unit==='hours' ? (plural===false?'hr':'hrs') : (plural===false?'day':'days');
 }
-function takenInUnit(mgrId, yr, mgr) {
-  const m = mgr || managers.find(x=>x.id===mgrId);
-  const taken = mgrBookings(mgrId,yr,'approved').reduce((s,b)=>{
-    if(b.customDuration != null) return s + b.customDuration;
-    const days = mgrWorkdays(b.start,b.end,m);
-    return s + (m.unit==='hours' ? days*HRS_PER_DAY : days);
-  }, 0);
-  return Math.round(taken * 10) / 10;
+function r2(n) { return Math.round((n + Number.EPSILON) * 100) / 100; }
+function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function yearOf(d) { return parseInt(d.slice(0,4)); }
+// The person as they stand in a given year (allowance + unit for that year)
+function forYear(m, yr) {
+  const own = m.allowances || {};
+  const years = [...Object.keys(own), ...Object.keys(YEAR_ENTITLEMENTS).filter(y => YEAR_ENTITLEMENTS[y][m.id])]
+    .map(Number).filter(y => y <= yr);
+  if(!years.length) return m;
+  const y = Math.max(...years);
+  const e = own[y] || YEAR_ENTITLEMENTS[y][m.id];
+  return Object.assign({}, m, { allowance: e.allowance, unit: e.unit });
 }
-function daysTaken(mgrId, yr) {
+function dayHoursOf(m) { return m.dayHours || DAY_HOURS[m.id] || null; }
+function rangeHours(s, e, m) {
+  const wd = m.workDays || [1,2,3,4,5], dh = dayHoursOf(m) || {}, oneOf = ONE_OF_DAYS[m.id] || [];
+  let total = 0, usedOneOf = false;
+  const cur = new Date(s+'T12:00:00'), end = new Date(e+'T12:00:00');
+  while(cur <= end) {
+    const d = cur.getDay();
+    if(d === 1) usedOneOf = false;
+    if(wd.includes(d) && !(oneOf.includes(d) && usedOneOf)) {
+      total += dh[d] != null ? dh[d] : HRS_PER_DAY;
+      if(oneOf.includes(d)) usedOneOf = true;
+    }
+    cur.setDate(cur.getDate()+1);
+  }
+  return r2(total);
+}
+// Leave a full absence over these dates would use, in the unit for that year
+function autoAmount(s, e, m) {
+  const y = forYear(m, yearOf(s));
+  return y.unit === 'hours' ? rangeHours(s, e, m) : mgrWorkdays(s, e, m);
+}
+// What a booking uses, in the unit for the year it starts in. Bookings made
+// before units were recorded are in the person's original unit, and are
+// converted for display only; the stored booking is never altered.
+function bookingAmount(b, m) {
+  const want = forYear(m, yearOf(b.start)).unit || 'days';
+  const has = b.unit || m.unit || 'days';
+  const wd = mgrWorkdays(b.start, b.end, m);
+  const raw = b.customDuration != null ? b.customDuration : (has === 'hours' ? wd*HRS_PER_DAY : wd);
+  if(has === want) return raw;
+  const hrs = rangeHours(b.start, b.end, m);
+  const dh = Object.values(dayHoursOf(m) || {});
+  const avg = dh.length ? dh.reduce((a,x)=>a+x,0)/dh.length : HRS_PER_DAY;
+  if(want === 'hours') return r2(wd ? raw/wd*hrs : raw*avg);
+  return r2(hrs ? raw/hrs*wd : raw/avg);
+}
+function takenInUnit(mgrId, yr, mgr, exceptId) {
   const m = managers.find(x=>x.id===mgrId);
-  return mgrBookings(mgrId,yr,'approved').reduce((s,b)=>s+mgrWorkdays(b.start,b.end,m),0);
+  return r2(mgrBookings(mgrId,yr,'approved').filter(b=>b.id!==exceptId).reduce((s,b)=>s+bookingAmount(b,m), 0));
 }
-function fmtAllowance(m) { return `${m.allowance} ${unitLabel(m)}`; }
-function fmtTaken(mgrId, yr) {
-  const m = managers.find(x=>x.id===mgrId);
-  return `${takenInUnit(mgrId,yr,m)} ${unitLabel(m)}`;
-}
+
 function fmtRemaining(mgrId, yr) {
   const m = managers.find(x=>x.id===mgrId);
-  const t = takenInUnit(mgrId,yr,m);
-  return m.allowance - t;
+  return r2(forYear(m,yr).allowance - takenInUnit(mgrId,yr));
 }
 function isLow(m, yr) {
   const rem = fmtRemaining(m.id, yr);
-  return m.unit==='hours' ? rem < 40 : rem < 5;
+  return forYear(m,yr).unit==='hours' ? rem < 40 : rem < 5;
 }
 function fmt(dateStr) {
   const d = new Date(dateStr+'T12:00:00');
@@ -1106,10 +1281,48 @@ function isOnLeave(mgrId) {
   return bookings.some(b=>b.mgr===mgrId&&b.start<=t&&b.end>=t&&b.status==='approved');
 }
 function bookingDuration(b, mgr) {
-  const autoDays = mgrWorkdays(b.start, b.end, mgr);
-  const autoVal = mgr.unit==='hours' ? autoDays*HRS_PER_DAY : autoDays;
-  const dur = b.customDuration != null ? b.customDuration : autoVal;
-  return { val: dur, label: `${dur} ${unitLabel(mgr, dur!==1)}`, custom: b.customDuration != null };
+  const m = managers.find(x=>x.id===mgr.id) || mgr;
+  const dur = bookingAmount(b, m);
+  const y = forYear(m, yearOf(b.start));
+  return { val: dur, label: `${dur} ${unitLabel(y, dur!==1)}`, custom: b.customDuration != null };
+}
+function clock(t) {
+  const [h, mi] = t.split(':').map(Number);
+  return `${h%12||12}${mi?':'+String(mi).padStart(2,'0'):''}${h<12?'am':'pm'}`;
+}
+// 'full' | 'part' | 'unknown' (hours-based person with no daily hours set)
+function bookingKind(b, m) {
+  if(b.part) return b.part === 'full' ? 'full' : 'part';
+  const y = forYear(m, yearOf(b.start));
+  const amt = bookingAmount(b, m), full = autoAmount(b.start, b.end, m);
+  if(y.unit === 'hours' && !dayHoursOf(m)) return 'unknown';
+  if(!full) return b.start === b.end && amt < 1 ? 'part' : 'full';
+  if(amt >= full - 0.01) return 'full';
+  if(b.start === b.end) return 'part';
+  // Longer break: fewer whole days than expected is still full days; hours can't be told apart
+  return y.unit === 'hours' ? 'unknown' : Number.isInteger(amt) ? 'full' : 'part';
+}
+// Which part of the day is off, from the booking or, for older ones, its note
+function bookingTimes(b) {
+  if(b.part === 'am') return 'Morning off';
+  if(b.part === 'pm') return 'Afternoon off';
+  if(b.part === 'times' && b.timeFrom && b.timeTo) return `Off ${clock(b.timeFrom)} to ${clock(b.timeTo)}`;
+  if(b.part === 'full') return '';
+  const n = b.notes || '', T = '(\\d{1,2}(?:[:.]\\d{2})?\\s*[ap]m)';
+  let x;
+  if((x = n.match(new RegExp('(?:leav\\w*|finish\\w*)\\s+at\\s+'+T,'i')))) return 'Off from ' + x[1];
+  if((x = n.match(new RegExp('start\\w*\\s+at\\s+'+T,'i')))) return 'Off until ' + x[1];
+  if((x = n.match(new RegExp('work\\s+'+T+'\\s+to\\s+'+T,'i')))) return `Working ${x[1]} to ${x[2]}`;
+  if((x = n.match(/half day in the (morning|afternoon)/i))) return x[1][0].toUpperCase()+x[1].slice(1).toLowerCase()+' off';
+  return '';
+}
+function describeKind(b, m) {
+  const k = bookingKind(b, m), one = b.start === b.end;
+  if(k === 'full') return one ? 'Full day' : 'Full days';
+  if(k === 'unknown') return '';
+  if(!one) return 'Includes a part day';
+  const y = forYear(m, yearOf(b.start));
+  return b.part==='am' || b.part==='pm' || (y.unit!=='hours' && bookingAmount(b,m)===0.5) ? 'Half day' : 'Part day';
 }
 function showToast(msg) {
   const t = document.getElementById('toast');
@@ -1140,20 +1353,35 @@ function changeYear(dir) {
   render();
 }
 
+let lastPage = null;
 function render() {
   const main = document.getElementById('mainContent');
+  // Remember where the person is typing and scrolled to, so redrawing doesn't interrupt them
+  const a = document.activeElement;
+  const typing = a && a.id && main.contains(a) && a.tagName==='INPUT' ? { id:a.id, s:a.selectionStart, e:a.selectionEnd } : null;
+  const cal = main.querySelector('.cal-wrap');
+  const pos = { top: main.scrollTop, left: cal ? cal.scrollLeft : 0 };
+  hideTip();
   if (currentPage==='dashboard') main.innerHTML = renderDashboard();
   else if (currentPage==='managers') main.innerHTML = renderManagers();
   else if (currentPage==='calendar') main.innerHTML = renderCalendar();
   else if (currentPage==='bookings') main.innerHTML = renderBookings();
+  syncAdminUI();
+  if(lastPage === currentPage) {
+    main.scrollTop = pos.top;
+    const c2 = main.querySelector('.cal-wrap'); if(c2) c2.scrollLeft = pos.left;
+    const el = typing && document.getElementById(typing.id);
+    if(el) { el.focus({preventScroll:true}); el.setSelectionRange(typing.s, typing.e); }
+  }
+  lastPage = currentPage;
 }
 
 // ─── Dashboard ───────────────────────────────────────────
 function renderDashboard() {
   const totalMgrs = managers.length;
   const onLeave = managers.filter(m=>isOnLeave(m.id)).length;
-  const totalDaysTaken = managers.reduce((s,m)=>s+daysTaken(m.id,year),0);
-  const avgTaken = totalMgrs ? Math.round(totalDaysTaken/totalMgrs) : 0;
+  const dayStaff = managers.map(m=>forYear(m,year)).filter(m=>m.unit!=='hours');
+  const avgTaken = dayStaff.length ? Math.round(dayStaff.reduce((s,m)=>s+takenInUnit(m.id,year),0)/dayStaff.length) : 0;
   const lowAlert = managers.filter(m=>isLow(m,year)).length;
   const pending = bookings.filter(b=>b.status==='pending'&&b.start.startsWith(year+'')).length;
 
@@ -1173,7 +1401,7 @@ function renderDashboard() {
     </div>
     <div class="header-actions">
       <button class="btn btn-secondary" onclick="openRequestModal()">+ Request Holiday</button>
-      <button class="btn btn-primary" onclick="openAddManager()">+ Add Manager</button>
+      <button class="btn btn-primary admin-only" onclick="openAddManager()">+ Add Manager</button>
     </div>
   </div>
 
@@ -1191,7 +1419,7 @@ function renderDashboard() {
     <div class="stat-card">
       <div class="stat-label">Avg days taken (${year})</div>
       <div class="stat-value">${avgTaken}</div>
-      <div class="stat-sub">out of avg ${Math.round(managers.reduce((s,m)=>s+m.allowance,0)/(managers.length||1))} allowance</div>
+      <div class="stat-sub">out of avg ${Math.round(dayStaff.reduce((s,m)=>s+m.allowance,0)/(dayStaff.length||1))}, staff on days only</div>
     </div>
     <div class="stat-card">
       <div class="stat-label">Pending approvals</div>
@@ -1212,10 +1440,10 @@ function renderDashboard() {
         <span style="font-size:12px;color:var(--text-muted)">${year}</span>
       </div>
       <div style="padding:0">
-        ${managers.map((m,i)=>{
+        ${managers.map(m=>forYear(m,year)).map((m,i)=>{
           const taken = takenInUnit(m.id, year, m);
           const pct = Math.min(100, Math.round(taken/m.allowance*100));
-          const rem = m.allowance - taken;
+          const rem = r2(m.allowance - taken);
           const pal = palette(i);
           const low = isLow(m, year);
           return `<div style="padding:12px 16px;border-bottom:1px solid var(--border);">
@@ -1251,7 +1479,7 @@ function renderDashboard() {
             <div class="booking-info">
               <div class="booking-name">${m.name}</div>
               <div class="booking-dates">${fmt(b.start)} &rarr; ${fmt(b.end)}</div>
-              ${b.notes?`<div style="font-size:11px;color:var(--text-muted);margin-top:1px">${b.notes}</div>`:''}
+              ${b.notes?`<div style="font-size:11px;color:var(--text-muted);margin-top:1px">${esc(b.notes)}</div>`:''}
             </div>
             <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
               <span style="font-size:12px;font-family:'DM Mono',monospace;color:var(--text-muted)">${bd.label}</span>
@@ -1267,7 +1495,8 @@ function renderDashboard() {
 // ─── Managers ────────────────────────────────────────────
 function renderManagers() {
   let list = managers;
-  if (searchQ) list = list.filter(m=>m.name.toLowerCase().includes(searchQ)||m.dept.toLowerCase().includes(searchQ));
+  const q = searchQ.trim().toLowerCase();
+  if (q) list = list.filter(m=>m.name.toLowerCase().includes(q)||m.dept.toLowerCase().includes(q));
   if (filterDept !== 'all') list = list.filter(m=>m.dept===filterDept);
   const depts = ['all', ...[...new Set(managers.map(m=>m.dept))].sort()];
 
@@ -1278,8 +1507,8 @@ function renderManagers() {
       <div class="page-sub">${managers.length} managers &mdash; ${year}</div>
     </div>
     <div class="header-actions">
-      <input class="search-input" type="text" placeholder="Search..." value="${searchQ}" oninput="searchQ=this.value;render()">
-      <button class="btn btn-primary" onclick="openAddManager()">+ Add Manager</button>
+      <input class="search-input" id="searchBox" type="text" placeholder="Search..." value="${esc(searchQ)}" oninput="searchQ=this.value;render()">
+      <button class="btn btn-primary admin-only" onclick="openAddManager()">+ Add Manager</button>
     </div>
   </div>
 
@@ -1295,7 +1524,7 @@ function renderManagers() {
           <th style="position:sticky;left:0;z-index:2;background:var(--bg);min-width:160px;">Manager</th>
           <th>Department</th>
           <th>Working Days</th>
-          <th>Allowance</th>
+          <th>Allowance (${year})</th>
           <th>Taken (${year})</th>
           <th>Remaining</th>
           <th>Status</th>
@@ -1304,11 +1533,12 @@ function renderManagers() {
       </thead>
       <tbody>
         ${list.length===0?`<tr><td colspan="7"><div class="empty-state"><div class="empty-title">No managers found</div></div></td></tr>`:''}
-        ${list.map((m,li)=>{
-          const i = managers.indexOf(m);
+        ${list.map(m0=>{
+          const m = forYear(m0, year);
+          const i = mgrIdx(m.id);
           const pal = palette(i);
           const taken = takenInUnit(m.id, year, m);
-          const rem = m.allowance - taken;
+          const rem = r2(m.allowance - taken);
           const pct = Math.min(100, Math.round(taken/m.allowance*100));
           const leave = isOnLeave(m.id);
           const low = isLow(m, year);
@@ -1340,7 +1570,7 @@ function renderManagers() {
               ${!leave&&!low?`<span class="badge badge-green">Available</span>`:''}
             </td>
             <td>
-              <div class="actions-cell">
+              <div class="actions-cell admin-only">
                 <button class="btn btn-ghost btn-sm" onclick="editManager(${m.id})">Edit</button>
                 <button class="btn btn-danger btn-sm" onclick="deleteManager(${m.id})">Remove</button>
               </div>
@@ -1354,50 +1584,63 @@ function renderManagers() {
 }
 
 // ─── Calendar ────────────────────────────────────────────
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+let calMonth = 'all';
+function monthDays(mi) {
+  const n = new Date(year, mi+1, 0).getDate(), out = [];
+  for(let d=1; d<=n; d++) out.push(`${year}-${String(mi+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`);
+  return out;
+}
+function dow(d) { return new Date(d+'T12:00:00').getDay(); }
+function bookingsOn(mgrId, d) {
+  return bookings.filter(b=>b.mgr===mgrId&&b.start<=d&&b.end>=d).sort((x,y)=>(x.status==='approved'?0:1)-(y.status==='approved'?0:1));
+}
+// A day inside a longer break that the person doesn't normally work
+function isOffPattern(b, d, m) {
+  return b.start!==b.end && !(m.workDays||[1,2,3,4,5]).includes(dow(d)) && mgrWorkdays(b.start,b.end,m)>0;
+}
 function renderCalendar() {
-  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-  const daysInMonth = m => new Date(year, m+1, 0).getDate();
   const todayStr = today();
-
-  const days = [];
-  for (let mi=0;mi<12;mi++) {
-    const dim = daysInMonth(mi);
-    for (let d=1;d<=dim;d++) {
-      days.push(`${year}-${String(mi+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`);
-    }
-  }
+  const one = calMonth !== 'all';
+  const shown = one ? [calMonth] : MONTHS.map((_,i)=>i);
+  const days = shown.flatMap(monthDays);
+  const key = (style,label) => `<div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted)"><div style="width:12px;height:12px;border-radius:2px;${style}"></div>${label}</div>`;
 
   return `
   <div class="page-header">
     <div>
       <div class="page-title">Calendar view</div>
-      <div class="page-sub">Full year ${year} &mdash; all managers</div>
+      <div class="page-sub">${one?MONTHS[calMonth]:'Full year'} ${year} &mdash; hover over (or tap) a coloured day for details</div>
     </div>
     <div class="header-actions">
+      <button class="btn btn-secondary" onclick="openPrint()">&#128424; Print</button>
       <button class="btn btn-secondary" onclick="openRequestModal()">+ Request Holiday</button>
     </div>
   </div>
 
+  <div class="filter-row">
+    <button class="pill ${one?'':'active'}" onclick="calMonth='all';render()">Full year</button>
+    ${MONTHS.map((n,i)=>`<button class="pill ${calMonth===i?'active':''}" onclick="calMonth=${i};render()">${n.slice(0,3)}</button>`).join('')}
+  </div>
+
   <div style="display:flex;gap:12px;margin-bottom:0.5rem;flex-wrap:wrap;">
-    <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted)"><div style="width:12px;height:12px;border-radius:2px;background:var(--accent)"></div>Approved</div>
-    <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted)"><div style="width:12px;height:12px;border-radius:2px;background:var(--amber);opacity:0.6"></div>Pending</div>
-    <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted)"><div style="width:12px;height:12px;border-radius:2px;background:var(--surface2)"></div>Weekend</div>
+    ${key('background:var(--accent)','Approved')}
+    ${key('background:var(--amber);opacity:0.6','Pending')}
+    ${key('background:linear-gradient(to bottom,var(--accent) 50%,#CFDCCF 50%)','Half or part day')}
+    ${key('background:var(--surface2)','Weekend')}
   </div>
 
   <div class="card">
     <div class="cal-wrap">
-      <table class="cal-table">
+      <table class="cal-table ${one?'cal-month':''}">
         <thead>
           <tr class="month-label-row">
             <th class="mgr-hdr">Manager</th>
-            ${months.map((mon,mi)=>`<th colspan="${daysInMonth(mi)}" class="month-label" style="${mi>0?'border-left:1px solid var(--border)':''}">${mon}</th>`).join('')}
+            ${shown.map((mi,k)=>`<th colspan="${monthDays(mi).length}" class="month-label" style="${k>0?'border-left:1px solid var(--border)':''}">${MONTHS[mi]}</th>`).join('')}
           </tr>
           <tr>
             <th class="mgr-hdr"></th>
-            ${days.map((d,di)=>{
-              const isFirst = di>0&&d.slice(8)==='01';
-              return `<th style="${isFirst?'border-left:1px solid var(--border)':''};font-size:9px;padding:2px 0;">${d.slice(8)}</th>`;
-            }).join('')}
+            ${days.map((d,di)=>`<th style="${di>0&&d.slice(8)==='01'?'border-left:1px solid var(--border)':''};font-size:${one?11:9}px;padding:2px 0;">${one?'SMTWTFS'[dow(d)]+'<br>':''}${one?+d.slice(8):d.slice(8)}</th>`).join('')}
           </tr>
         </thead>
         <tbody>
@@ -1416,16 +1659,23 @@ function renderCalendar() {
               ${days.map((d,di)=>{
                 const isFirst = di>0&&d.slice(8)==='01';
                 const wkend = isWeekend(d);
-                const bk = bookings.find(b=>b.mgr===m.id&&b.start<=d&&b.end>=d);
-                let cls = '', bg = '';
+                const bk = bookingsOn(m.id, d)[0];
+                let cls = '', bg = '', txt = '';
                 if (bk && !wkend) {
                   cls = bk.status==='approved'?'approved':'pending';
-                  bg = bk.status==='approved'?pal.bg:'var(--amber)';
+                  const col = bk.status==='approved'?pal.bg:'var(--amber)';
+                  bg = col;
+                  if (bk.start===bk.end && bookingKind(bk,m)==='part') {
+                    // top half = morning, bottom half = afternoon
+                    const pmOff = bk.part==='pm' || /^(Off from|Afternoon)/.test(bookingTimes(bk));
+                    bg = `linear-gradient(to ${pmOff?'top':'bottom'}, ${col} 50%, #D5D2CA 50%)`;
+                    cls += ' part';
+                    if(one) txt = `<span>${bookingDuration(bk,m).val===0.5?'½':bookingDuration(bk,m).val+'h'}</span>`;
+                  } else if (isOffPattern(bk,d,m)) cls += ' faint';
                 } else if (wkend) { cls='weekend'; }
-                const isToday = d===todayStr;
                 const borderStyle = isFirst?'border-left:1px solid var(--border-med);':'';
-                return `<td style="${borderStyle}padding:3px 0.5px;">
-                  <div class="cal-day ${cls} ${isToday?'today-col':''}" style="${bg&&!wkend?`background:${bg};`:''}" title="${d}${bk?' – '+bk.status:''}"></div>
+                return `<td style="${borderStyle}padding:3px ${one?1.5:0.5}px;">
+                  <div class="cal-day ${cls} ${d===todayStr?'today-col':''}" style="${bg?`background:${bg};`:''}"${bk?` data-m="${m.id}" data-d="${d}"`:''}>${txt}</div>
                 </td>`;
               }).join('')}
             </tr>`;
@@ -1436,6 +1686,150 @@ function renderCalendar() {
   </div>`;
 }
 
+// ─── Calendar pop-up ─────────────────────────────────────
+function fmtDay(d) { return new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}); }
+function hideTip() { document.getElementById('calTip').style.display = 'none'; }
+function showTip(el) {
+  const m = managers.find(x=>x.id===+el.dataset.m), d = el.dataset.d;
+  if(!m) return;
+  const tip = document.getElementById('calTip');
+  tip.innerHTML = `<div class="tt-name">${esc(m.name)}</div><div class="tt-day">${fmtDay(d)}</div>` + bookingsOn(m.id,d).map(b=>{
+    const t = bookingTimes(b), kind = describeKind(b,m), part = bookingKind(b,m)==='part';
+    return `<div class="tt-bk">
+      <div class="tt-strong">${[kind, bookingDuration(b,m).label].filter(Boolean).join(' &middot; ')}</div>
+      ${t?`<div class="tt-strong">${esc(t)}</div>`:part?'<div>Time not recorded</div>':''}
+      ${b.start!==b.end?`<div>${fmtDay(b.start)} to ${fmtDay(b.end)}</div>`:''}
+      ${isOffPattern(b,d,m)?'<div>Not one of their usual working days</div>':''}
+      <div>${b.status==='approved'?'&#10003; Approved':'&#9203; Waiting for approval'}</div>
+      ${isAdmin()&&b.notes?`<div class="tt-day">${esc(b.notes)}</div>`:''}
+    </div>`;}).join('');
+  tip.style.display = 'block';
+  const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.max(8, Math.min(innerWidth-w-8, r.left+r.width/2-w/2)) + 'px';
+  tip.style.top = (r.top-h-8 > 8 ? r.top-h-8 : Math.min(innerHeight-h-8, r.bottom+8)) + 'px';
+}
+(function(){
+  const main = document.getElementById('mainContent');
+  const cell = e => e.target.closest && e.target.closest('.cal-day[data-m]');
+  main.addEventListener('mouseover', e => { const c = cell(e); c ? showTip(c) : hideTip(); });
+  main.addEventListener('mouseleave', hideTip);
+  main.addEventListener('click', e => { const c = cell(e); if(c) showTip(c); });
+  main.addEventListener('scroll', hideTip, true);
+})();
+
+// ─── Print month by month ────────────────────────────────
+function openPrint() {
+  const opts = MONTHS.map((n,i)=>`<option value="${i}">${n} ${year}</option>`).join('');
+  const f = document.getElementById('printFrom'), t = document.getElementById('printTo');
+  f.innerHTML = opts; t.innerHTML = opts;
+  f.value = calMonth==='all' ? 0 : calMonth;
+  t.value = calMonth==='all' ? 11 : calMonth;
+  document.getElementById('printModal').classList.add('open');
+}
+function buildPrint(from, to, withPending, withNotes) {
+  const use = b => withPending || b.status==='approved';
+  let html = '';
+  for(let mi=from; mi<=to; mi++) {
+    const days = monthDays(mi), first = days[0], last = days[days.length-1];
+    const list = bookings.filter(b=>use(b)&&b.start<=last&&b.end>=first&&managers.some(m=>m.id===b.mgr))
+      .sort((a,b)=>a.start.localeCompare(b.start)||mgrIdx(a.mgr)-mgrIdx(b.mgr));
+    html += `<section class="pm">
+      <div class="pm-head"><b>Staff leave: ${MONTHS[mi]} ${year}</b><span>Printed ${fmt(today())}</span></div>
+      <div class="pm-key"><b>X</b> = off &nbsp;&nbsp; <b>&frac12;</b> = half or part day &nbsp;&nbsp; ${withPending?'<b>P</b> = waiting for approval &nbsp;&nbsp; ':''}<b>&ndash;</b> = inside a break, but not a usual working day &nbsp;&nbsp; Grey = weekend</div>
+      <table class="pm-grid"><thead><tr><th>Name</th>${days.map(d=>`<th class="${isWeekend(d)?'we':''}">${'SMTWTFS'[dow(d)]}<br>${+d.slice(8)}</th>`).join('')}</tr></thead><tbody>
+      ${managers.map(m=>`<tr><td>${esc(m.name)}</td>${days.map(d=>{
+        if(isWeekend(d)) return '<td class="we"></td>';
+        const b = bookingsOn(m.id,d).find(use);
+        if(!b) return '<td></td>';
+        if(isOffPattern(b,d,m)) return '<td class="n">&ndash;</td>';
+        const part = b.start===b.end && bookingKind(b,m)==='part';
+        if(b.status!=='approved') return `<td class="p">P${part?'&frac12;':''}</td>`;
+        return part ? '<td class="h">&frac12;</td>' : '<td class="a">X</td>';
+      }).join('')}</tr>`).join('')}</tbody></table>
+      <table class="pm-list"><thead><tr><th>Who</th><th>First day off</th><th>Last day off</th><th>Leave used</th><th>Full or part day</th><th>Status</th>${withNotes?'<th>Notes</th>':''}</tr></thead><tbody>
+      ${list.length ? list.map(b=>{ const m = managers.find(x=>x.id===b.mgr);
+        return `<tr><td><b>${esc(m.name)}</b></td><td>${fmtDay(b.start)}</td><td>${fmtDay(b.end)}</td><td>${bookingDuration(b,m).label}</td><td>${esc([describeKind(b,m),bookingTimes(b)].filter(Boolean).join(': '))}</td><td>${b.status==='approved'?'Approved':'Waiting for approval'}</td>${withNotes?`<td>${esc(b.notes)}</td>`:''}</tr>`;
+      }).join('') : `<tr><td colspan="${withNotes?7:6}">No leave booked this month.</td></tr>`}</tbody></table>
+    </section>`;
+  }
+  return html;
+}
+function doPrint() {
+  const from = +document.getElementById('printFrom').value, to = +document.getElementById('printTo').value;
+  if(to < from) { alert('The "To" month needs to be the same as or after the "From" month.'); return; }
+  document.getElementById('printArea').innerHTML = buildPrint(from, to,
+    document.getElementById('printPending').checked, isAdmin() && document.getElementById('printNotes').checked);
+  closeModal('printModal');
+  setTimeout(()=>window.print(), 50);
+}
+window.addEventListener('afterprint', () => { document.getElementById('printArea').innerHTML = ''; });
+
+// ─── Admin ───────────────────────────────────────────────
+// One passcode, for the person who approves leave. Only a scrambled check of
+// it is stored. It stays signed in until this browser tab is closed.
+function adminLock() { const a = (managers||[]).find(m=>m.id===ADMIN_ID); return a && a.adminLock || ''; }
+function isAdmin() { try { const l = adminLock(); return !!l && sessionStorage.getItem('leavedesk_admin')===l; } catch(e) { return false; } }
+function syncAdminUI() {
+  const on = isAdmin();
+  document.body.classList.toggle('is-admin', on);
+  document.getElementById('adminBtn').innerHTML = on ? '&#128275; Admin: signed in' : '&#128274; Admin sign-in';
+  document.getElementById('adminBtnMob').innerHTML = on ? '&#128275; Admin' : '&#128274; Admin';
+}
+function needAdmin() {
+  if(isAdmin()) return false;
+  showToast('Only the admin can do that. Please sign in first.');
+  openAdmin();
+  return true;
+}
+async function scramble(pass, salt) {
+  const te = new TextEncoder();
+  const k = await crypto.subtle.importKey('raw', te.encode(pass), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name:'PBKDF2', hash:'SHA-256', salt: te.encode(salt), iterations: 310000 }, k, 256);
+  return salt + ':' + [...new Uint8Array(bits)].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+let adminStep = 'signin';
+function adminMode(step) {
+  adminStep = step;
+  const $ = id => document.getElementById(id);
+  $('adminTitle').textContent = step==='in' ? 'Admin' : step==='create' ? (adminLock() ? 'Change passcode' : 'Create the admin passcode') : 'Admin sign-in';
+  $('adminText').textContent = step==='in' ? 'You are signed in as admin. You can approve, edit and delete leave, and change staff and entitlements.'
+    : step==='create' ? 'Use at least 8 characters. Keep it to yourself: anyone who has it can approve leave.'
+    : 'Everyone can view leave and send requests without signing in. The passcode is only for approving leave and changing staff.';
+  $('adminFields').style.display = step==='in' ? 'none' : '';
+  $('adminPass2Row').style.display = step==='create' ? '' : 'none';
+  $('adminChange').style.display = step==='in' ? '' : 'none';
+  $('adminGo').textContent = step==='in' ? 'Sign out' : step==='create' ? 'Save passcode' : 'Sign in';
+  $('adminPass').value = $('adminPass2').value = '';
+  $('adminErr').classList.remove('show');
+}
+async function openAdmin() {
+  await refreshFromCloud();
+  adminMode(isAdmin() ? 'in' : adminLock() ? 'signin' : 'create');
+  document.getElementById('adminModal').classList.add('open');
+  if(adminStep!=='in') document.getElementById('adminPass').focus();
+}
+async function submitAdmin() {
+  const err = t => { const e = document.getElementById('adminErr'); e.textContent = t; e.classList.add('show'); };
+  const p = document.getElementById('adminPass').value;
+  if(adminStep==='in') { sessionStorage.removeItem('leavedesk_admin'); closeModal('adminModal'); render(); showToast('Signed out of admin'); return; }
+  if(adminStep==='create') {
+    if(!cloudAvailable) return err('LeaveDesk is not connected to the cloud right now. Please try again when the status is green.');
+    if(adminLock() && !isAdmin()) { adminMode('signin'); return; }
+    if(p.length < 8) return err('Please use at least 8 characters.');
+    if(p !== document.getElementById('adminPass2').value) return err('The two passcodes do not match.');
+    const lock = await scramble(p, newId().toString(36));
+    sessionStorage.setItem('leavedesk_admin', lock);
+    closeModal('adminModal');
+    const ok = await commit({type:'updateManager', payload:{id:ADMIN_ID, adminLock:lock}});
+    showToast(ok ? 'Passcode saved. You are signed in as admin.' : 'Passcode not saved to the cloud yet. It will retry.');
+    return;
+  }
+  const lock = adminLock();
+  if(await scramble(p, lock.split(':')[0]) !== lock) return err('That passcode is not right.');
+  sessionStorage.setItem('leavedesk_admin', lock);
+  closeModal('adminModal'); render(); showToast('Signed in as admin');
+}
+
 // ─── Bookings ────────────────────────────────────────────
 function renderBookings() {
   let list = bookings.filter(b=>b.start.startsWith(year+''));
@@ -1443,7 +1837,7 @@ function renderBookings() {
   if (searchQ) {
     list = list.filter(b=>{
       const m = managers.find(x=>x.id===b.mgr);
-      return m&&m.name.toLowerCase().includes(searchQ.toLowerCase());
+      return m&&m.name.toLowerCase().includes(searchQ.trim().toLowerCase());
     });
   }
   list = list.sort((a,b)=>a.start.localeCompare(b.start));
@@ -1455,11 +1849,14 @@ function renderBookings() {
     const i = managers.indexOf(m);
     const pal = palette(i);
     const bd = bookingDuration(b, m);
-    const dUnit = bd.label + (bd.custom ? ' <span style="font-size:10px;color:var(--text-faint);"> custom</span>' : '');
+    const times = bookingTimes(b), kind = bookingKind(b, m);
+    const extra = kind==='part' ? [describeKind(b,m), times].filter(Boolean).join(', ') : times;
+    const dUnit = bd.label + (extra ? `<div style="font-size:11px;color:var(--text-muted);font-family:'DM Sans',sans-serif;">${esc(extra)}</div>` : '');
+    const canEdit = isAdmin() || b.status==='pending';
     const actions = `
-      ${b.status==='pending'?`<button class="btn btn-secondary btn-sm" onclick="approveBooking(${b.id})">Approve</button><button class="btn btn-ghost btn-sm" onclick="emailAlana(${b.id})">&#9993; Email</button>`:''}
-      <button class="btn btn-ghost btn-sm" onclick="editBooking(${b.id})">Edit</button>
-      <button class="btn btn-danger btn-sm" onclick="deleteBooking(${b.id})">Delete</button>`;
+      ${b.status==='pending'?`<button class="btn btn-secondary btn-sm admin-only" onclick="approveBooking(${b.id})">Approve</button><button class="btn btn-ghost btn-sm" onclick="emailAlana(${b.id})">&#9993; Email</button>`:''}
+      ${canEdit?`<button class="btn btn-ghost btn-sm" onclick="editBooking(${b.id})">Edit</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteBooking(${b.id})">Delete</button>`:''}`;
 
     if(isMobile) {
       return `<div style="padding:14px 16px;border-bottom:1px solid var(--border);">
@@ -1473,7 +1870,7 @@ function renderBookings() {
         </div>
         <div style="display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--text-muted);margin-bottom:10px;flex-wrap:wrap;">
           <span style="font-family:'DM Mono',monospace;">${dUnit}</span>
-          ${b.notes?`<span>&bull; ${b.notes}</span>`:''}
+          ${b.notes?`<span>&bull; ${esc(b.notes)}</span>`:''}
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">${actions}</div>
       </div>`;
@@ -1493,7 +1890,7 @@ function renderBookings() {
       <td style="font-family:'DM Mono',monospace;font-size:13px">${fmt(b.end)}</td>
       <td style="font-family:'DM Mono',monospace;font-size:12.5px;">${dUnit}</td>
       <td><span class="badge ${b.status==='approved'?'badge-green':'badge-amber'}"><span class="dot"></span>${b.status}</span></td>
-      <td style="color:var(--text-muted);font-size:12.5px">${b.notes||'—'}</td>
+      <td style="color:var(--text-muted);font-size:12.5px">${esc(b.notes)||'—'}</td>
       <td><div class="actions-cell">${actions}</div></td>
     </tr>`;
   }).join('');
@@ -1515,7 +1912,7 @@ function renderBookings() {
       <div class="page-sub">${list.length} request${list.length!==1?'s':''} in ${year}</div>
     </div>
     <div class="header-actions">
-      <input class="search-input" type="text" placeholder="Search manager..." value="${searchQ}" oninput="searchQ=this.value;render()">
+      <input class="search-input" id="searchBox" type="text" placeholder="Search manager..." value="${esc(searchQ)}" oninput="searchQ=this.value;render()">
       <button class="btn btn-primary" onclick="openRequestModal()">+ Request Holiday</button>
     </div>
   </div>
@@ -1527,6 +1924,7 @@ function renderBookings() {
 
 // ─── Modal helpers ───────────────────────────────────────
 function openAddManager() {
+  if(needAdmin()) return;
   document.getElementById('managerModalTitle').textContent = 'Add Manager';
   document.getElementById('editMgrId').value = '';
   document.getElementById('mgrName').value = '';
@@ -1534,12 +1932,26 @@ function openAddManager() {
   document.getElementById('mgrTitle').value = '';
   document.getElementById('mgrAllowance').value = 25;
   document.getElementById('mgrUnit').value = 'days';
+  setAllowanceLabels(false); fillDayHours(null);
   [1,2,3,4,5].forEach(d => { const el=document.getElementById('wd'+d); if(el) el.checked=true; });
   const el6=document.getElementById('wd6'); if(el6) el6.checked=false;
   document.getElementById('managerModal').classList.add('open');
 }
+function setAllowanceLabels(editing) {
+  document.getElementById('mgrAllowLabel').textContent = editing ? `Holiday Allowance for ${year}` : 'Annual Holiday Allowance';
+  document.getElementById('mgrAllowHint').textContent = editing ? `Changes ${year} onwards. Earlier years stay as they are. Use the year arrows to change a different year.` : 'Working days only, excluding weekends.';
+}
+function fillDayHours(m) {
+  const dh = m && dayHoursOf(m) || {};
+  [1,2,3,4,5,6].forEach(d => { document.getElementById('dh'+d).value = dh[d] != null ? dh[d] : ''; });
+  toggleDayHours();
+}
+function toggleDayHours() {
+  document.getElementById('dayHoursRow').style.display = document.getElementById('mgrUnit').value==='hours' ? '' : 'none';
+}
 function editManager(id) {
-  const m = managers.find(x=>x.id===id);
+  if(needAdmin()) return;
+  const m = forYear(managers.find(x=>x.id===id), year);
   document.getElementById('managerModalTitle').textContent = 'Edit Manager';
   document.getElementById('editMgrId').value = id;
   document.getElementById('mgrName').value = m.name;
@@ -1547,11 +1959,13 @@ function editManager(id) {
   document.getElementById('mgrTitle').value = m.title||'';
   document.getElementById('mgrAllowance').value = m.allowance;
   document.getElementById('mgrUnit').value = m.unit||'days';
+  setAllowanceLabels(true); fillDayHours(m);
   const wd = m.workDays || [1,2,3,4,5];
   [1,2,3,4,5,6].forEach(d => { const el=document.getElementById('wd'+d); if(el) el.checked=wd.includes(d); });
   document.getElementById('managerModal').classList.add('open');
 }
 function saveManager() {
+  if(needAdmin()) return;
   const name = document.getElementById('mgrName').value.trim();
   const dept = document.getElementById('mgrDept').value.trim();
   const title = document.getElementById('mgrTitle').value.trim();
@@ -1561,16 +1975,24 @@ function saveManager() {
   if(!name){ alert('Please enter a name'); return; }
   if(workDays.length===0){ alert('Please select at least one working day'); return; }
   const editId = parseInt(document.getElementById('editMgrId').value);
+  const extra = {};
+  if(unit==='hours') {
+    const dh = {};
+    [1,2,3,4,5,6].forEach(d => { const v = parseFloat(document.getElementById('dh'+d).value); if(v > 0) dh[d] = v; });
+    if(Object.keys(dh).length) extra.dayHours = dh;
+  }
   closeModal('managerModal');
   if(editId) {
-    commit({type:'updateManager', payload:{id:editId,name,dept,title,allowance,unit,workDays}});
+    commit({type:'updateManager', payload:Object.assign({id:editId,name,dept,title,workDays,allowances:Object.assign({}, managers.find(m=>m.id===editId).allowances, {[year]:{allowance,unit}})}, extra)});
     showToast('Manager updated — saving…');
   } else {
-    commit({type:'addManager', payload:{id:newId(),name,dept,title,allowance,unit,workDays}});
+    commit({type:'addManager', payload:Object.assign({id:newId(),name,dept,title,allowance,unit,workDays}, extra)});
     showToast('Manager added — saving…');
   }
 }
 function deleteManager(id) {
+  if(needAdmin()) return;
+  if(id===ADMIN_ID) { alert('This record holds the admin passcode, so it cannot be removed.'); return; }
   if(!confirm('Remove this manager and all their bookings?')) return;
   commit({type:'deleteManager', payload:{id}});
   showToast('Manager removed — saving…');
@@ -1593,7 +2015,9 @@ function openRequestModal(mgrId) {
   durationManuallyEdited = false;
   const firstMgr = mgrId ? managers.find(m=>m.id===mgrId) : managers[0];
   const unitSpan = document.getElementById('bookDurationUnit');
-  if(unitSpan && firstMgr) unitSpan.textContent = unitLabel(firstMgr);
+  if(unitSpan && firstMgr) unitSpan.textContent = unitLabel(forYear(firstMgr, year));
+  formUnit = '';
+  setPartForm(null);
   updateWorksOnInfo();
   document.getElementById('bookMgr').onchange = function(){
     durationManuallyEdited = false;
@@ -1602,11 +2026,38 @@ function openRequestModal(mgrId) {
     document.getElementById('bookDuration').value = '';
     const mgr = managers.find(m=>m.id===parseInt(this.value));
     const unitSpan = document.getElementById('bookDurationUnit');
-    if(unitSpan && mgr) unitSpan.textContent = unitLabel(mgr);
+    if(unitSpan && mgr) unitSpan.textContent = unitLabel(forYear(mgr, formYear()));
     updateWorksOnInfo();
     checkConflict();
   };
   document.getElementById('bookingModal').classList.add('open');
+}
+function editingId() { return parseInt(document.getElementById('editBookingId').value)||0; }
+function formYear() { const v = document.getElementById('bookStart').value; return v ? yearOf(v) : year; }
+let formUnit = '';
+function setPartForm(b, m) {
+  const $ = id => document.getElementById(id);
+  $('bookPart').value = !b ? 'full' : b.part || (bookingKind(b,m)==='part' && b.start===b.end ? 'unset' : 'full');
+  $('bookFrom').value = b && b.timeFrom || ''; $('bookTo').value = b && b.timeTo || '';
+  showPartFields();
+}
+function showPartFields() {
+  const $ = id => document.getElementById(id);
+  $('partTimes').style.display = $('bookPart').value==='times' ? '' : 'none';
+  const s = $('bookStart').value, e = $('bookEnd').value;
+  const multi = s && e && s!==e;
+  $('partHint').textContent = multi && $('bookPart').value!=='full' ? 'A part day needs the same start and end date. If it is next to a longer break, please send it as a separate request.' : '';
+}
+function onPartChange() { resetAutoDuration(); showPartFields(); checkConflict(); }
+function resetAutoDuration() { durationManuallyEdited = false; }
+function partAmount(start, end, mgr) {
+  const full = autoAmount(start, end, mgr), p = document.getElementById('bookPart').value;
+  if(p==='full' || start!==end) return full;
+  if(p==='times' && forYear(mgr, yearOf(start)).unit==='hours') {
+    const f = document.getElementById('bookFrom').value, t = document.getElementById('bookTo').value;
+    if(f && t && t > f) { const n = x => { const [h,i] = x.split(':').map(Number); return h+i/60; }; return r2(n(t)-n(f)); }
+  }
+  return r2((full || 1)/2);
 }
 function updateWorksOnInfo() {
   const sel = document.getElementById('bookMgr');
@@ -1615,12 +2066,14 @@ function updateWorksOnInfo() {
   const mgr = managers.find(m=>m.id===parseInt(sel.value));
   if(!mgr) { info.style.display='none'; return; }
   const wd = mgr.workDays||[1,2,3,4,5];
-  const rem = mgr.allowance - takenInUnit(mgr.id, year, mgr);
+  const fy = formYear(), ym = forYear(mgr, fy);
+  const rem = r2(ym.allowance - takenInUnit(mgr.id, fy, mgr, editingId()));
   info.style.display = 'block';
-  info.innerHTML = `&#128197; Works: <strong>${workdayLabel(wd)}</strong> &nbsp;&bull;&nbsp; Remaining allowance: <strong>${rem} ${unitLabel(mgr)}</strong>`;
+  info.innerHTML = `&#128197; Works: <strong>${workdayLabel(wd)}</strong> &nbsp;&bull;&nbsp; Remaining for ${fy}: <strong>${rem} ${unitLabel(ym)}</strong>`;
 }
 function editBooking(id) {
   const b = bookings.find(x=>x.id===id);
+  if(b.status!=='pending' && needAdmin()) return;
   const mgr = managers.find(m=>m.id===b.mgr);
   document.getElementById('bookingModalTitle').textContent = 'Edit Request';
   document.getElementById('editBookingId').value = id;
@@ -1630,9 +2083,10 @@ function editBooking(id) {
   document.getElementById('bookEnd').value = b.end;
   document.getElementById('bookNotes').value = b.notes||'';
   const unitSpan = document.getElementById('bookDurationUnit');
-  if(unitSpan && mgr) unitSpan.textContent = unitLabel(mgr);
+  if(unitSpan && mgr) unitSpan.textContent = unitLabel(forYear(mgr, yearOf(b.start)));
+  formUnit = forYear(mgr, yearOf(b.start)).unit;
   if(b.customDuration != null) {
-    document.getElementById('bookDuration').value = b.customDuration;
+    document.getElementById('bookDuration').value = bookingAmount(b, mgr);
     durationManuallyEdited = true;
     const label = document.getElementById('durationAutoLabel');
     if(label) label.textContent = 'manually set';
@@ -1642,23 +2096,27 @@ function editBooking(id) {
     if(label) label.textContent = 'auto-calculated from dates';
   }
   document.getElementById('conflictWarn').classList.remove('show');
+  setPartForm(b, mgr);
   updateWorksOnInfo();
   document.getElementById('bookMgr').onchange = function(){
     durationManuallyEdited = false;
     document.getElementById('bookDuration').value = '';
     const m = managers.find(m=>m.id===parseInt(this.value));
     const unitSpan = document.getElementById('bookDurationUnit');
-    if(unitSpan && m) unitSpan.textContent = unitLabel(m);
+    if(unitSpan && m) unitSpan.textContent = unitLabel(forYear(m, formYear()));
     updateWorksOnInfo(); checkConflict();
   };
   document.getElementById('bookingModal').classList.add('open');
   checkConflict();
 }
 function approveBooking(id) {
+  if(needAdmin()) return;
   commit({type:'updateBooking', payload:{id, status:'approved'}});
   showToast('Booking approved — saving…');
 }
 function deleteBooking(id) {
+  const b0 = bookings.find(x=>x.id===id);
+  if(b0 && b0.status!=='pending' && needAdmin()) return;
   if(!confirm('Delete this booking?')) return;
   commit({type:'deleteBooking', payload:{id}});
   showToast('Booking deleted — saving…');
@@ -1679,13 +2137,13 @@ function updateDurationPreview() {
   if(!mgr) return;
   const durInput = document.getElementById('bookDuration');
   const val = parseFloat(durInput.value);
-  const ul = unitLabel(mgr);
-  const takenVal = takenInUnit(mgrId, year, mgr);
-  const rem = mgr.allowance - takenVal;
+  const ym = forYear(mgr, formYear());
+  const ul = unitLabel(ym);
+  const rem = r2(ym.allowance - takenInUnit(mgrId, formYear(), mgr, editingId()));
   const preview = document.getElementById('dayPreview');
   if(!preview) return;
   if(isNaN(val)||val<=0) { preview.style.display='none'; return; }
-  const afterRem = Math.round((rem - val) * 10) / 10;
+  const afterRem = r2(rem - val);
   preview.style.display = 'block';
   preview.innerHTML = `This request covers <strong>${val} ${ul}</strong> from your allowance &mdash; <strong>${Math.max(0, afterRem)} ${ul}</strong> will remain.`;
   const warn = document.getElementById('conflictWarn');
@@ -1703,12 +2161,12 @@ function checkConflict() {
   if(preview) preview.style.display = 'none';
   if(!start||!end||start>end) return;
   const mgr = managers.find(m=>m.id===mgrId);
-  const ul = unitLabel(mgr);
-  const takenVal = takenInUnit(mgrId, new Date(start+'T12:00:00').getFullYear(), mgr);
-  const rem = mgr.allowance - takenVal;
+  const ym = forYear(mgr, yearOf(start)), ul = unitLabel(ym);
+  if(formUnit && formUnit !== ym.unit) durationManuallyEdited = false; // days/hours differ between years
+  formUnit = ym.unit;
+  updateWorksOnInfo(); showPartFields();
   if(!durationManuallyEdited) {
-    const days = mgrWorkdays(start, end, mgr);
-    const autoVal = mgr.unit==='hours' ? days*HRS_PER_DAY : days;
+    const autoVal = partAmount(start, end, mgr);
     const durInput = document.getElementById('bookDuration');
     if(durInput) durInput.value = autoVal;
     const unitSpan = document.getElementById('bookDurationUnit');
@@ -1732,20 +2190,30 @@ async function saveBooking() {
   const editId = parseInt(document.getElementById('editBookingId').value);
   const mgr = managers.find(m=>m.id===mgrId);
   const durInput = parseFloat(document.getElementById('bookDuration').value);
-  const autoDays = mgrWorkdays(start, end, mgr);
-  const autoVal = mgr.unit==='hours' ? autoDays*HRS_PER_DAY : autoDays;
+  const partSel = document.getElementById('bookPart').value;
+  if(partSel!=='full' && start!==end) { alert('A half or part day needs the same start and end date. Please send it as a separate request from any longer break.'); return; }
+  const timeFrom = partSel==='times' ? document.getElementById('bookFrom').value : '';
+  const timeTo = partSel==='times' ? document.getElementById('bookTo').value : '';
+  if(partSel==='times' && (!timeFrom || !timeTo || timeTo<=timeFrom)) { alert('Please choose the times you will be off, with the end time after the start time.'); return; }
+  const old = editId ? bookings.find(b=>b.id===editId) : null;
+  if(old && old.status!=='pending' && needAdmin()) return;
+  const ym = forYear(mgr, yearOf(start)), unit = ym.unit || 'days';
+  const autoVal = partAmount(start, end, mgr);
   const customDuration = (!isNaN(durInput) && durInput > 0) ? durInput : autoVal;
-  const dUnit = `${customDuration} ${unitLabel(mgr, customDuration!==1)}`;
+  const dUnit = `${customDuration} ${unitLabel(ym, customDuration!==1)}`;
+  // Leave 'part' blank when a full booking was given a shorter duration by hand
+  const part = partSel==='unset' || (partSel==='full' && customDuration < autoVal - 0.01) ? null : partSel;
+  const shape = { part, timeFrom, timeTo, unit };
 
   durationManuallyEdited = false;
   closeModal('bookingModal');
   let saved;
   if(editId) {
     // Keep the booking's existing status (an approved booking stays approved when corrected)
-    saved = await commit({type:'updateBooking', payload:{id:editId,mgr:mgrId,start,end,notes,customDuration}});
+    saved = await commit({type:'updateBooking', payload:Object.assign({id:editId,mgr:mgrId,start,end,notes,customDuration}, shape)});
     showToast(saved ? 'Booking updated and saved' : 'Booking updated on this device — cloud save pending');
   } else {
-    saved = await commit({type:'addBooking', payload:{id:newId(),mgr:mgrId,start,end,status:'pending',notes,customDuration}});
+    saved = await commit({type:'addBooking', payload:Object.assign({id:newId(),mgr:mgrId,start,end,status:'pending',notes,customDuration}, shape)});
     showToast(saved ? 'Request saved — email opening for Alana' : 'Request kept on this device — cloud save pending');
   }
 
@@ -1760,7 +2228,7 @@ Details:
   Name:       ${mgr.name}
   Start date: ${fmt(start)}
   End date:   ${fmt(end)}
-  Duration:   ${dUnit}${notes ? '\n  Notes:      ' + notes : ''}
+  Duration:   ${dUnit}${bookingTimes(shape) ? '\n  Time:       ' + bookingTimes(shape) : ''}${notes ? '\n  Notes:      ' + notes : ''}
 
 Please log in to LeaveDesk to approve or decline this request.
 
@@ -1802,10 +2270,7 @@ function clearAllData() {
 function emailAlana(id) {
   const b = bookings.find(x=>x.id===id);
   const mgr = managers.find(m=>m.id===b.mgr);
-  const autoDays = mgrWorkdays(b.start, b.end, mgr);
-  const autoVal = mgr.unit==='hours' ? autoDays*HRS_PER_DAY : autoDays;
-  const dur = b.customDuration != null ? b.customDuration : autoVal;
-  const dUnit = `${dur} ${unitLabel(mgr, dur!==1)}`;
+  const dUnit = bookingDuration(b, mgr).label;
   const subject = encodeURIComponent(`Holiday Request — ${mgr.name}`);
   const body = encodeURIComponent(
 `Hi Alana,
@@ -1816,7 +2281,7 @@ Details:
   Name:       ${mgr.name}
   Start date: ${fmt(b.start)}
   End date:   ${fmt(b.end)}
-  Duration:   ${dUnit}${b.notes ? '\n  Notes:      ' + b.notes : ''}
+  Duration:   ${dUnit}${bookingTimes(b) ? '\n  Time:       ' + bookingTimes(b) : ''}${b.notes ? '\n  Notes:      ' + b.notes : ''}
 
 Please log in to LeaveDesk to approve or decline this request.
 
@@ -1834,5 +2299,6 @@ const _mye = document.getElementById('mobileYear');
 if(_mye) _mye.textContent = year;
 loadData().then(()=>{ render(); });
 </script>
+<div id="printArea"></div>
 </body>
 </html>
