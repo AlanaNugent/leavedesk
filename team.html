@@ -40,7 +40,7 @@ button { cursor:pointer; }
 .yr { display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,.12); border-radius:8px; padding:3px 8px; }
 .yr button { background:none; border:0; color:inherit; font-size:19px; padding:2px 10px; } .yr b { font-size:15px; }
 .sync { color:#A9E09A; padding:0 10px; } .sync.bad { color:#FFC2BD; font-weight:700; }
-.who { padding:0 10px; } .out { background:none; border:1px solid rgba(255,255,255,.4); color:#fff; border-radius:8px; padding:6px; width:100%; }
+.who { padding:0 10px; } .lnk { background:none; border:0; padding:0; color:#fff; text-decoration:underline; font-size:13px; } .gate .input + .btn { margin-top:4px; } .out { background:none; border:1px solid rgba(255,255,255,.4); color:#fff; border-radius:8px; padding:6px; width:100%; }
 .topm,.navm { display:none; }
 main { flex:1; overflow-y:auto; padding:28px; min-width:0; } main > * + * { margin-top:18px; }
 .page-header { display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap; align-items:flex-start; }
@@ -101,9 +101,9 @@ h1 { font-size:23px; line-height:1.25; } .sub { color:var(--muted); }
   <div class="logo">Team LeaveDesk</div>
   <h1 id="gateTitle">Loading…</h1><p id="gateText" class="muted"></p><div id="gateMsg" class="gate-msg"></div>
   <form id="gateForm" style="display:none">
-    <div class="f"><label class="lbl" for="gateEmail">Work email</label><input class="input" id="gateEmail" type="email" autocomplete="username"></div>
-    <div class="f" id="gatePassRow"><label class="lbl" for="gatePass">Password</label><input class="input" id="gatePass" type="password"></div>
-    <button class="btn btn-primary" id="gateGo" type="submit">Sign in</button>
+    <div class="f" id="gateEmailRow"><label class="lbl" for="gateEmail">Work email</label><input class="input" id="gateEmail" type="email" autocomplete="username"></div>
+    <div class="f" id="gatePassRow"><label class="lbl" for="gatePass" id="gatePassLbl">Team code</label><input class="input" id="gatePass" type="password"></div>
+    <button class="btn btn-primary" id="gateGo" type="submit">Continue</button>
   </form>
   <div class="gate-links" id="gateLinks"></div>
 </div></div>
@@ -112,7 +112,7 @@ h1 { font-size:23px; line-height:1.25; } .sub { color:var(--muted); }
   <aside class="side"><div class="logo">Team LeaveDesk</div><nav id="nav"></nav>
     <div class="foot"><div class="yr"><button data-act="year" data-v="-1" aria-label="Previous year">‹</button><b id="yearVal"></b><button data-act="year" data-v="1" aria-label="Next year">›</button></div>
     <div id="sync" class="sync">● Connecting…</div><div class="who" id="who"></div><button class="out" data-act="signout">Sign out</button></div></aside>
-  <div class="topm"><b>LeaveDesk</b><div class="yr"><button data-act="year" data-v="-1" aria-label="Previous year">‹</button><b id="yearValM"></b><button data-act="year" data-v="1" aria-label="Next year">›</button></div><button class="out" data-act="signout">Sign out</button></div>
+  <div class="topm"><b>LeaveDesk</b><div class="yr"><button data-act="year" data-v="-1" aria-label="Previous year">‹</button><b id="yearValM"></b><button data-act="year" data-v="1" aria-label="Next year">›</button></div><span style="display:flex;gap:6px"><button class="out" id="swapM" data-act="notme">Name</button><button class="out" data-act="signout">Sign out</button></span></div>
   <main id="main"></main>
   <nav class="navm" id="navM"></nav>
 </div>
@@ -138,6 +138,11 @@ h1 { font-size:23px; line-height:1.25; } .sub { color:var(--muted); }
   <div class="bad-box" id="pWarn"></div>
   <div class="end"><button class="btn btn-no" id="pRemove" data-act="removeperson" style="margin-right:auto">Remove</button><button class="btn btn-plain" data-act="close" data-v="personModal">Close</button><button class="btn btn-primary" data-act="saveperson">Save</button></div></div></div>
 
+<div class="overlay" id="passModal"><div class="modal"><h2>Change your password</h2>
+  <div class="f"><label class="lbl" for="npw">New password</label><input class="input" id="npw" type="password" autocomplete="new-password"></div>
+  <div class="f"><label class="lbl" for="npw2">Type it again</label><input class="input" id="npw2" type="password" autocomplete="new-password"></div><div class="bad-box" id="npWarn"></div>
+  <div class="end"><button class="btn btn-plain" data-act="close" data-v="passModal">Close</button><button class="btn btn-primary" data-act="savepass">Save</button></div></div></div>
+
 <div class="overlay" id="printModal"><div class="modal"><h2>Print leave by month</h2>
   <div class="g2 f"><div><label class="lbl" for="prFrom">From</label><select class="input" id="prFrom"></select></div><div><label class="lbl" for="prTo">To</label><select class="input" id="prTo"></select></div></div>
   <label class="chk"><input type="checkbox" id="prPend" checked> Include leave still waiting for approval</label><div class="hint">Each month starts on its own A4 landscape page. It prints the teams you’ve chosen on the calendar.</div>
@@ -146,9 +151,8 @@ h1 { font-size:23px; line-height:1.25; } .sub { color:var(--muted); }
 <div id="tip"></div><div id="toast" class="toast" role="status"></div><div id="printArea"></div>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
-         sendEmailVerification, sendPasswordResetEmail, signOut } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
-import { getFirestore, doc, collection, query, where, onSnapshot, getDoc, getDocs, setDoc, addDoc, updateDoc,
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, updatePassword, signOut } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+import { getFirestore, doc, collection, onSnapshot, getDoc, getDocs, setDoc, addDoc, updateDoc,
          writeBatch, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 
 const app = initializeApp({
@@ -162,7 +166,9 @@ const app = initializeApp({
 const auth = getAuth(app), db = getFirestore(app);
 
 // ─── State ───────────────────────────────────────────────
+const TEAM = 'team@leavedesk.app';   // the shared staff sign-in
 let me = null;                 // my people record
+let authId = '';               // which sign-in is being used
 let people = {};               // email -> record
 let ents = {};                 // email -> entitlement record
 let leaveSets = {};            // query name -> Map(id -> leave)
@@ -262,102 +268,88 @@ const open = id => $(id).classList.add('open');
 const close = id => $(id).classList.remove('open');
 
 // ─── Signing in ──────────────────────────────────────────
-let authMode = 'in';
+// Staff share one team code, then pick their name. Managers and the owner have their own password.
+let authMode = 'team';
+const remembered = () => { try { return localStorage.getItem('teamleave_name') || ''; } catch (e) { return ''; } };
+const remember = v => { try { v ? localStorage.setItem('teamleave_name', v) : localStorage.removeItem('teamleave_name'); } catch (e) {} };
 function showGate(mode, msg, ok) {
   authMode = mode;
   $('gate').style.display = 'flex'; $('app').style.display = 'none';
-  const form = ['in', 'new', 'forgot'].includes(mode);
-  $('gateForm').style.display = form ? '' : 'none';
-  $('gateTitle').textContent = { in:'Sign in', new:'First time here', forgot:'Reset your password', verify:'Check your email', none:'Not set up yet', setup:'Set up LeaveDesk', load:'Loading…' }[mode];
+  $('gateForm').style.display = ['team', 'boss'].includes(mode) ? '' : 'none';
+  $('gateTitle').textContent = { team:'Welcome', boss:'Manager sign-in', who:'Who are you?', none:'Not set up yet', setup:'Set up LeaveDesk', load:'Loading…' }[mode];
   $('gateText').innerHTML = {
-    in:'Use your Caremark work email.',
-    new:'Enter your Caremark work email and choose a password of at least 8 characters. We’ll email you a link to confirm it’s you.',
-    forgot:'Enter your work email and we’ll send you a link to choose a new password.',
-    verify:`We’ve sent a link to <b>${esc(auth.currentUser && auth.currentUser.email)}</b>. Click it, then come back here. If you can’t see it, check your junk folder.`,
-    none:`<b>${esc(auth.currentUser && auth.currentUser.email)}</b> isn’t on LeaveDesk. Please check with your manager that this is the email they have for you.`,
-    setup:'You’re signed in as the owner. Choose the staff setup file to add your team.',
-    load:'' }[mode];
-  $('gatePassRow').style.display = mode === 'forgot' ? 'none' : '';
-  $('gatePass').autocomplete = mode === 'new' ? 'new-password' : 'current-password';
-  $('gateGo').textContent = { in:'Sign in', new:'Create my login', forgot:'Send the link' }[mode] || '';
+    team:'Enter the team code your manager gave you. You’ll only need to do this once on this device.',
+    boss:'Use your Caremark work email and your LeaveDesk password.',
+    who:'Pick your name. We’ll remember it on this device.',
+    none:'LeaveDesk doesn’t recognise this sign-in yet. Please check with Alana.',
+    setup:'You’re signed in as the owner. Choose the staff setup file to add your team.', load:'' }[mode];
+  $('gateEmailRow').style.display = mode === 'boss' ? '' : 'none';
+  $('gatePassLbl').textContent = mode === 'boss' ? 'Password' : 'Team code';
   $('gateLinks').innerHTML = {
-    in:'<button data-act="gate" data-v="new">First time here? Create your login</button><button data-act="gate" data-v="forgot">Forgotten your password?</button>',
-    new:'<button data-act="gate" data-v="in">Back to sign in</button>',
-    forgot:'<button data-act="gate" data-v="in">Back to sign in</button>',
-    verify:'<button class="btn btn-primary" data-act="verified">I’ve clicked the link</button><button data-act="resend">Send it again</button><button data-act="signout">Use a different email</button>',
-    none:'<button data-act="signout">Use a different email</button>',
+    team:'<button data-act="gate" data-v="boss">I’m a manager</button>',
+    boss:'<button data-act="gate" data-v="team">I’m not a manager</button><span class="muted">Forgotten your password? Ask Alana to reset it.</span>',
+    who:`<select class="input" id="whoPick" aria-label="Your name"><option value="">Choose your name</option>${staff().map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select><button class="btn btn-primary" data-act="iam">Continue</button>`,
+    none:'<button data-act="signout">Go back</button>',
     setup:'<label class="btn btn-primary">Choose the setup file<input type="file" accept=".json" data-file="setup" hidden></label><button data-act="signout">Sign out</button>',
     load:'' }[mode];
   const m = $('gateMsg'); m.textContent = msg || ''; m.className = 'gate-msg' + (msg ? ok ? ' ok' : ' bad' : '');
 }
 const authError = c => ({
-  'auth/invalid-credential':'That email or password isn’t right. If this is your first time, create your login below.',
-  'auth/wrong-password':'That email or password isn’t right.', 'auth/user-not-found':'That email or password isn’t right.',
-  'auth/email-already-in-use':'You already have a login. Go back and sign in, or reset your password.',
-  'auth/invalid-email':'That doesn’t look like an email address.',
-  'auth/weak-password':'Please choose a longer password.',
   'auth/too-many-requests':'Too many tries. Please wait a few minutes and try again.',
-  'auth/network-request-failed':'There’s no internet connection. Please try again.' }[c] || 'Something went wrong. Please try again.');
-
+  'auth/invalid-email':'That doesn’t look like an email address.',
+  'auth/network-request-failed':'There’s no internet connection. Please try again.' }[c] ||
+  (/credential|password|user-not-found/.test(c || '') ? authMode === 'boss' ? 'That email or password isn’t right.' : 'That code isn’t right.' : 'Something went wrong. Please try again.'));
 async function gateSubmit() {
-  const email = $('gateEmail').value.trim().toLowerCase(), pass = $('gatePass').value;
-  if (!email) return showGate(authMode, 'Please enter your work email.');
-  if (authMode === 'new' && pass.length < 8) return showGate('new', 'Please choose a password of at least 8 characters.');
+  const email = authMode === 'boss' ? $('gateEmail').value.trim().toLowerCase() : TEAM, pass = $('gatePass').value;
+  if (!email || !pass) return showGate(authMode, authMode === 'boss' ? 'Please enter your email and password.' : 'Please enter the team code.');
   $('gateGo').disabled = true;
-  try {
-    if (authMode === 'in') await signInWithEmailAndPassword(auth, email, pass);
-    else if (authMode === 'new') { const c = await createUserWithEmailAndPassword(auth, email, pass); await sendEmailVerification(c.user); }
-    else { await sendPasswordResetEmail(auth, email); showGate('in', 'If you have a login, the link is on its way. Check your junk folder too.', true); }
-    $('gatePass').value = '';
-  } catch (e) { showGate(authMode, authError(e.code)); }
+  try { await signInWithEmailAndPassword(auth, email, pass); $('gatePass').value = ''; }
+  catch (e) { showGate(authMode, authError(e.code)); }
   $('gateGo').disabled = false;
+}
+async function changePass() {
+  const p = $('npw').value, warn = t => { $('npWarn').textContent = t; $('npWarn').style.display = ''; };
+  if (p.length < 8) return warn('Please use at least 8 characters.');
+  if (p !== $('npw2').value) return warn('The two passwords don’t match.');
+  try { await updatePassword(auth.currentUser, p); close('passModal'); toast('Password changed'); }
+  catch (e) { warn(e.code === 'auth/requires-recent-login' ? 'Please sign out, sign back in, and try again.' : 'That didn’t work. Please try again.'); }
 }
 
 function stopAll() { unsubs.forEach(u => u()); unsubs = []; people = {}; ents = {}; leaveSets = {}; me = null; }
 
 async function start(user) {
   stopAll();
-  if (!user) return showGate('in');
-  if (!user.emailVerified) return showGate('verify');
+  if (!user) return showGate('team');
   showGate('load');
-  const email = user.email.toLowerCase();
-  try {
+  authId = user.email.toLowerCase();
+  const shared = authId === TEAM;
+  if (!shared) try {
     let rec = null;
-    try { const d = await getDoc(doc(db, 'people', email)); rec = d.exists() ? d.data() : null; }
+    try { const d = await getDoc(doc(db, 'people', authId)); rec = d.exists() ? d.data() : null; }
     catch (e) { if (e.code !== 'permission-denied') throw e; return showGate('none'); }
     if (!rec) return showGate('setup');      // only the owner can read a missing record
     if (rec.active === false) return showGate('none');
-    me = { id: email, ...rec };
+    me = { id: authId, ...rec };
   } catch (e) {
     console.error(e);
-    showGate('in', 'Couldn’t reach LeaveDesk. Please check your internet connection and refresh the page.'); return;
+    return showGate('boss', 'Couldn’t reach LeaveDesk. Please check your internet connection and refresh the page.');
   }
-  const lost = e => { console.error(e); $('sync').className = 'sync bad'; $('sync').textContent = '● Not connected. Please refresh'; };
-  const ready = new Set(); let need = 0, shown = false;
-  const got = k => {
-    ready.add(k);
-    if (ready.size >= need && !shown) { shown = true; $('gate').style.display = 'none'; $('app').style.display = 'flex'; }
-    if (shown) render();
-  };
-  const watch = (k, q, fn) => { need++; unsubs.push(onSnapshot(q, s => { fn(s); $('sync').className = 'sync'; $('sync').textContent = '● Connected'; got(k); }, lost)); };
-  watch('people', collection(db, 'people'), s => {
+  const lost = e => { console.error(e); $('sync').className = 'sync bad'; $('sync').textContent = '● Not connected. Please refresh'; if (!me) showGate('none'); };
+  const ready = new Set();
+  const got = k => { ready.add(k); if (ready.size === 3) enter(); };
+  const watch = (k, fn) => unsubs.push(onSnapshot(collection(db, k), s => { fn(s); $('sync').className = 'sync'; $('sync').textContent = '● Connected'; got(k); }, lost));
+  watch('people', s => {
     people = {}; s.forEach(d => people[d.id] = { id: d.id, ...d.data() });
-    if (people[email]) me = people[email];
+    me = people[shared ? remembered() : authId] || null;
+    if (me && shared && (me.role !== 'staff' || me.active === false)) me = null;
   });
-  const leave = (k, q) => watch(k, q, s => { const m = new Map(); s.forEach(d => m.set(d.id, { id: d.id, ...d.data() })); leaveSets[k] = m; });
-  const L = collection(db, 'leave'), E = collection(db, 'entitlements');
-  const setEnts = s => { ents = {}; s.forEach(d => ents[d.id] = d.data()); };
-  if (me.role === 'owner') { leave('all', L); watch('ents', E, setEnts); }
-  else {
-    leave('approved', query(L, where('status', '==', 'approved')));
-    if (me.role === 'manager') {
-      leave('team', query(L, where('manager', '==', email)));
-      watch('ents', query(E, where('manager', '==', email)), setEnts);
-    } else {
-      leave('mine', query(L, where('email', '==', email)));
-      watch('ents', doc(db, 'entitlements', email), d => { ents = d.exists() ? { [email]: d.data() } : {}; });
-    }
-  }
+  watch('entitlements', s => { ents = {}; s.forEach(d => ents[d.id] = d.data()); });
+  watch('leave', s => { const m = new Map(); s.forEach(d => m.set(d.id, { id: d.id, ...d.data() })); leaveSets.all = m; });
+}
+// Show the page once everything has loaded; staff pick their name the first time
+function enter() {
+  if (!me) { if (authMode !== 'who') showGate('who'); return; }
+  authMode = ''; $('gate').style.display = 'none'; $('app').style.display = 'flex'; render();
 }
 onAuthStateChanged(auth, start);
 
@@ -370,7 +362,8 @@ function render() {
   const wrap = main.querySelector('.cal-wrap'), pos = [main.scrollTop, wrap ? wrap.scrollLeft : 0];
   hideTip();
   const waiting = live().filter(b => b.status === 'pending' && canManage(b.email)).length;
-  $('who').innerHTML = `<b>${esc(me.name)}</b><br>${me.role === 'owner' ? 'Owner' : me.role === 'manager' ? 'Manager' : esc(me.team)}`;
+  $('who').innerHTML = `<b>${esc(me.name)}</b><br>${me.role === 'owner' ? 'Owner' : me.role === 'manager' ? 'Manager' : esc(me.team)}<br>${authId === TEAM ? '<button class="lnk" data-act="notme">Not you? Change name</button>' : '<button class="lnk" data-act="pass">Change password</button>'}`;
+  $('swapM').style.display = authId === TEAM ? '' : 'none';
   $('yearVal').textContent = $('yearValM').textContent = year;
   const items = [['home','Home'], ['calendar','Calendar'], ['requests', isBoss() ? 'Requests' : 'My requests'], ...(isBoss() ? [['team', isOwner() ? 'Staff' : 'My team']] : [])];
   $('nav').innerHTML = $('navM').innerHTML = items.map(([k, l]) => `<button class="nav-item ${page===k?'active':''}" data-act="page" data-v="${k}">${l}${k==='requests'&&isBoss()&&waiting?`<span class="count">${waiting}</span>`:''}</button>`).join('');
@@ -532,8 +525,8 @@ async function submitForm() {
   if (id) ok = await save(() => updateDoc(doc(db, 'leave', id), d), 'Saved');
   else {
     const direct = isBoss() && $('fAppr').checked;
-    const rec = { ...d, email, manager: people[email].manager || '', status: direct ? 'approved' : 'pending', createdAt: serverTimestamp(), createdBy: me.id };
-    if (direct) { rec.decidedAt = serverTimestamp(); rec.decidedBy = me.id; }
+    const rec = { ...d, email, manager: people[email].manager || '', status: direct ? 'approved' : 'pending', createdAt: serverTimestamp(), createdBy: authId };
+    if (direct) { rec.decidedAt = serverTimestamp(); rec.decidedBy = authId; }
     ok = await save(() => addDoc(collection(db, 'leave'), rec), direct ? 'Leave added' : 'Request sent');
     if (ok && !isBoss()) mailTo(me.manager, `Leave request: ${me.name}`, `Hi ${nameOf(me.manager).split(' ')[0]},\n\nI've asked for leave on LeaveDesk:\n\n${span(d)}\n${dayLabel(days)}, ${partText(d).toLowerCase()}\n\nCould you take a look when you get a chance?\n\nThanks,\n${me.name.split(' ')[0]}`);
   }
@@ -582,7 +575,7 @@ async function savePerson() {
 }
 async function removePerson() {
   const id = $('pId').value;
-  if (!confirm(`Remove ${people[id].name} from LeaveDesk?\n\nThey won't be able to sign in and won't show on the calendar. Their leave history is kept.`)) return;
+  if (!confirm(`Remove ${people[id].name} from LeaveDesk?\n\nThey won't show on the list of names or the calendar. Their leave history is kept.`)) return;
   if (await save(() => updateDoc(doc(db, 'people', id), { active: false }), 'Removed')) close('personModal');
 }
 
@@ -635,8 +628,9 @@ window.addEventListener('afterprint', () => $('printArea').innerHTML = '');
 // ─── Clicks and typing ───────────────────────────────────
 const acts = {
   gate: d => showGate(d.v), signout: () => signOut(auth),
-  resend: async () => { try { await sendEmailVerification(auth.currentUser); showGate('verify', 'Sent again.', true); } catch (e) { showGate('verify', authError(e.code)); } },
-  verified: async () => { try { await auth.currentUser.reload(); if (!auth.currentUser.emailVerified) return showGate('verify', 'We can’t see that yet. Click the link in the email, then try again.'); await auth.currentUser.getIdToken(true); start(auth.currentUser); } catch (e) { showGate('verify', authError(e.code)); } },
+  iam: () => { const v = $('whoPick').value; if (!v) return showGate('who', 'Please choose your name.'); remember(v); me = people[v]; page = 'home'; enter(); },
+  notme: () => { remember(''); me = null; showGate('who'); },
+  pass: () => { $('npw').value = $('npw2').value = ''; $('npWarn').style.display = 'none'; open('passModal'); }, savepass: changePass,
   page: d => { page = d.v; render(); }, year: d => { year += +d.v; render(); },
   month: d => { calMonth = d.v === 'all' ? 'all' : +d.v; render(); }, team: d => { teamFilter = d.v; render(); }, status: d => { statusFilter = d.v; render(); },
   new: () => openForm(), edit: d => openForm(allLeave().find(b => b.id === d.id)), send: submitForm,
@@ -647,7 +641,7 @@ const acts = {
     const b = allLeave().find(x => x.id === d.id);
     if (d.v === 'cancelled' && !confirm(`Cancel ${b.email === me.id ? 'your' : nameOf(b.email) + '’s'} leave on ${span(b)}?`)) return;
     const boss = canManage(b.email);
-    await save(() => updateDoc(doc(db, 'leave', b.id), { status: d.v, updatedAt: serverTimestamp(), ...(boss ? { decidedAt: serverTimestamp(), decidedBy: me.id } : {}) }),
+    await save(() => updateDoc(doc(db, 'leave', b.id), { status: d.v, updatedAt: serverTimestamp(), ...(boss ? { decidedAt: serverTimestamp(), decidedBy: authId } : {}) }),
       { approved: 'Approved', declined: 'Declined', cancelled: 'Leave cancelled' }[d.v]);
   }
 };
