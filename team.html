@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Team LeaveDesk</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --navy:#1B2F6E; --blue:#0072CE; --pink:#C6007E; --bg:#F4F6FB; --card:#fff; --line:#DDE3F0; --text:#1A2238; --muted:#5D6680; }
+* { box-sizing:border-box; margin:0; }
+body { font:14.5px/1.5 'DM Sans',Arial,sans-serif; background:var(--bg); color:var(--text); }
+button,input,select { font:inherit; color:inherit; }
+button { cursor:pointer; }
+:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+.muted { color:var(--muted); font-size:13px; } .red { color:#B3261E; }
+#gate { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:16px; }
+.gate { background:var(--card); border:1px solid var(--line); border-top:5px solid var(--pink); border-radius:14px; padding:32px; width:100%; max-width:410px; }
+.gate .logo { color:var(--navy); font-weight:700; font-size:20px; margin-bottom:20px; }
+.gate h1 { font-size:21px; margin-bottom:6px; } .gate p { margin-bottom:18px; }
+.gate-msg { font-size:13.5px; } .gate-msg.bad,.gate-msg.ok { padding:10px 12px; border-radius:8px; margin-bottom:14px; }
+.gate-msg.bad { background:#FCEBEA; color:#8C1D18; } .gate-msg.ok { background:#E7F4E4; color:#235A17; }
+.gate-links { display:flex; flex-direction:column; gap:10px; margin-top:16px; align-items:flex-start; }
+.gate-links button:not(.btn) { background:none; border:0; color:var(--blue); padding:0; text-decoration:underline; }
+.lbl { display:block; font-size:13px; font-weight:600; margin-bottom:4px; }
+.input { width:100%; padding:9px 11px; border:1px solid #B9C3DA; border-radius:8px; background:#fff; }
+.input:disabled { background:#EEF1F7; } .f { margin-bottom:14px; } .g2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.btn { border:1px solid transparent; border-radius:8px; padding:8px 15px; font-weight:600; font-size:14px; white-space:nowrap; display:inline-block; cursor:pointer; }
+.btn:disabled { opacity:.55; }
+.btn-primary { background:var(--navy); color:#fff; } .btn-primary:hover { background:#13224F; }
+.btn-plain { background:#fff; border-color:#B9C3DA; } .btn-plain:hover { background:#EEF4FB; }
+.btn-ok { background:#2F6B1F; color:#fff; } .btn-no { background:#fff; color:#B3261E; border-color:#E2A9A5; }
+#app { display:none; height:100vh; }
+.side { width:215px; background:var(--navy); color:#fff; display:flex; flex-direction:column; padding:20px 12px; flex-shrink:0; }
+.side .logo { font-weight:700; font-size:18px; padding:0 10px 18px; }
+.nav-item { display:flex; justify-content:space-between; align-items:center; width:100%; text-align:left; background:none; border:0; color:#D5DDF2; padding:9px 10px; border-radius:8px; margin-bottom:2px; font-weight:500; }
+.nav-item:hover { background:rgba(255,255,255,.1); } .nav-item.active { background:#fff; color:var(--navy); font-weight:700; }
+.count { background:var(--pink); color:#fff; border-radius:20px; font-size:12px; padding:0 8px; font-weight:700; }
+.foot { margin-top:auto; font-size:13px; } .foot > * { margin-bottom:10px; }
+.yr { display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,.12); border-radius:8px; padding:3px 8px; }
+.yr button { background:none; border:0; color:inherit; font-size:19px; padding:2px 10px; } .yr b { font-size:15px; }
+.sync { color:#A9E09A; padding:0 10px; } .sync.bad { color:#FFC2BD; font-weight:700; }
+.who { padding:0 10px; } .out { background:none; border:1px solid rgba(255,255,255,.4); color:#fff; border-radius:8px; padding:6px; width:100%; }
+.topm,.navm { display:none; }
+main { flex:1; overflow-y:auto; padding:28px; min-width:0; } main > * + * { margin-top:18px; }
+.page-header { display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap; align-items:flex-start; }
+h1 { font-size:23px; line-height:1.25; } .sub { color:var(--muted); }
+.actions { display:flex; gap:8px; flex-wrap:wrap; } .actions .input { width:220px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; } .scroll { overflow-x:auto; }
+.card-h { padding:13px 18px; font-weight:700; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:start; }
+.tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+.tile { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px 18px; } .tile span { display:block; font-size:13px; color:var(--muted); } .tile b { font-size:30px; line-height:1.25; }
+.tile.main { background:var(--navy); color:#fff; } .tile.main span { color:#D5DDF2; }
+.row { display:flex; gap:11px; align-items:center; padding:11px 18px; border-bottom:1px solid var(--line); } .row:last-child,.nob { border:0; } .np { padding:0; } .grow { flex:1; min-width:0; } .right { text-align:right; }
+.avatar { width:32px; height:32px; border-radius:50%; color:#fff; font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.empty { padding:26px 18px; text-align:center; color:var(--muted); }
+.req { border-bottom:1px solid var(--line); padding:6px 0 13px; } .req:last-child { border:0; }
+.req .row { align-items:flex-start; padding-bottom:6px; }
+.note { margin:2px 18px 10px 61px; background:#EEF4FB; border-radius:8px; padding:9px 12px; font-size:13.5px; } .note.warn { background:#FFF3DC; }
+.btns { padding:0 18px 0 61px; display:flex; gap:8px; flex-wrap:wrap; }
+.badge { font-size:12px; font-weight:700; border-radius:20px; padding:2px 10px; } .b-pending { background:#FFF0D1; color:#7A4B00; } .b-approved { background:#E1F2DC; color:#235A17; } .b-declined { background:#FCEBEA; color:#8C1D18; } .b-cancelled { background:#E9ECF3; color:#49516A; }
+.pills { display:flex; gap:6px; flex-wrap:wrap; } .pills + .pills { margin-top:8px; } .pill { background:#fff; border:1px solid #B9C3DA; border-radius:20px; padding:4px 12px; font-size:13px; } .pill.on { background:var(--navy); color:#fff; border-color:var(--navy); }
+.tbl { width:100%; border-collapse:collapse; } .tbl th { text-align:left; font-size:12.5px; color:var(--muted); background:#F8FAFD; } .tbl th,.tbl td { padding:10px 14px; border-bottom:1px solid var(--line); white-space:nowrap; } .tbl tr:last-child td { border:0; }
+.key { display:flex; gap:16px; font-size:13px; color:var(--muted); flex-wrap:wrap; } .key span { display:flex; align-items:center; gap:6px; } .k { width:14px; height:14px; border-radius:3px; display:block; } .k.a { background:var(--navy); } .k.h { background:linear-gradient(var(--navy) 50%,#D3DAEA 50%); } .k.p { background:repeating-linear-gradient(45deg,#E08A00 0 3px,#FBD9A0 3px 6px); }
+.cal-wrap { overflow-x:auto; } .cal { border-collapse:separate; border-spacing:0; } .cal.m1 { width:100%; }
+.cal th,.cal td { border-bottom:1px solid var(--line); padding:2px 1px; text-align:center; font-size:10px; min-width:15px; color:var(--muted); font-weight:500; } .cal.m1 th { font-size:12px; } .cal .now { color:#fff; background:var(--pink); border-radius:4px; }
+.cal .nm { position:sticky; left:0; background:#fff; z-index:2; text-align:left; padding:6px 12px; min-width:150px; font-size:13px; color:var(--text); border-right:1px solid var(--line); white-space:nowrap; }
+.cal .mon { text-align:left; padding:6px 4px; font-size:13px; font-weight:700; color:var(--navy); border-left:1px solid var(--line); }
+.cal .tm td { background:#EEF4FB; font-weight:700; color:var(--navy); font-size:12.5px; padding-top:4px; padding-bottom:4px; } .cal .we { background:#F6F7FA; }
+.d { height:22px; border-radius:3px; background:var(--c); cursor:pointer; } .cal.m1 .d { height:28px; display:flex; align-items:center; justify-content:center; }
+.d span { background:#fff; border-radius:3px; padding:0 4px; font-size:11px; font-weight:700; color:var(--text); }
+.d.am { background:linear-gradient(var(--c) 50%,#D3DAEA 50%); } .d.pm { background:linear-gradient(#D3DAEA 50%,var(--c) 50%); }
+.d.pending { background:repeating-linear-gradient(45deg,#E08A00 0 4px,#FBD9A0 4px 8px); }
+#tip { display:none; position:fixed; z-index:50; background:#111A33; color:#fff; border-radius:10px; padding:10px 13px; font-size:13px; max-width:290px; pointer-events:none; } #tip .dim { color:#B8C2DD; } #tip .tb { border-top:1px solid rgba(255,255,255,.2); margin-top:6px; padding-top:6px; }
+.overlay { display:none; position:fixed; inset:0; background:rgba(17,26,51,.45); z-index:40; align-items:center; justify-content:center; padding:14px; } .overlay.open { display:flex; }
+.modal { background:#fff; border-radius:14px; width:100%; max-width:470px; max-height:92vh; overflow-y:auto; padding:24px; } .modal h2 { font-size:19px; margin-bottom:16px; }
+.modal .end { display:flex; gap:8px; justify-content:flex-end; margin-top:18px; } .hint { font-size:12.5px; color:var(--muted); margin-top:4px; }
+.info,.bad-box { border-radius:8px; padding:9px 12px; font-size:13.5px; margin-bottom:10px; } .info { background:#EEF4FB; } .bad-box { background:#FFF3DC; color:#6B4200; font-weight:500; }
+.chk { display:flex; gap:8px; align-items:center; } .wd { display:flex; gap:6px; flex-wrap:wrap; } .wd label { border:1px solid #B9C3DA; border-radius:8px; padding:4px 9px; font-size:13px; display:flex; gap:5px; }
+.toast { position:fixed; right:20px; bottom:20px; background:#111A33; color:#fff; padding:11px 18px; border-radius:10px; opacity:0; pointer-events:none; transition:opacity .2s; z-index:60; max-width:340px; } .toast.show { opacity:1; } .toast.bad { background:#8C1D18; }
+@media (max-width:800px) {
+  .side { display:none; } #app { flex-direction:column; }
+  .topm { display:flex; justify-content:space-between; align-items:center; background:var(--navy); color:#fff; padding:9px 14px; gap:8px; } .topm .yr { padding:0 2px; } .topm .out { width:auto; padding:4px 10px; }
+  .navm { display:flex; background:#fff; border-top:1px solid var(--line); order:3; } .navm .nav-item { color:var(--muted); justify-content:center; gap:6px; border-radius:0; margin:0; padding:14px 4px; } .navm .nav-item.active { color:var(--navy); box-shadow:inset 0 3px var(--pink); }
+  main { padding:16px 14px; } .two { grid-template-columns:1fr; } .tiles { grid-template-columns:1fr 1fr; } .tile.main { grid-column:1/3; } .actions,.actions .input { width:100%; } .actions .btn { flex:1; text-align:center; }
+  .note { margin-left:18px; } .btns { padding-left:18px; } .cal .nm { min-width:112px; padding:6px 8px; } .cal.m1 th,.cal.m1 td { min-width:24px; }
+}
+#printArea { display:none; }
+@media print {
+  @page { size:A4 landscape; margin:9mm; } body > *:not(#printArea) { display:none !important; } #printArea { display:block; } body { background:#fff; }
+  #printArea * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .pm { break-after:page; } .pm:last-child { break-after:auto; } .pm-h { background:#1B2F6E; color:#fff; padding:7px 12px; display:flex; justify-content:space-between; border-bottom:4px solid #C6007E; } .pm-h b { font-size:16px; } .pm-h span { font-size:11px; } .pm-k { font-size:10px; margin:5px 0; }
+  .pm table { border-collapse:collapse; width:100%; font-size:9.5px; line-height:1.2; } .pm th,.pm td { border:1px solid #C0CDE8; padding:2px 5px; text-align:left; } .pm th { background:#EEF4FB; color:#1B2F6E; } .pm tr { break-inside:avoid; } .pm thead { display:table-header-group; }
+  .g { table-layout:fixed; } .g th,.g td { text-align:center; padding:2px 0; height:15px; } .g th:first-child,.g td:first-child { width:125px; text-align:left; padding-left:5px; font-weight:600; } .g .we { background:#E4E4E4; } .g .x { background:#0072CE; color:#fff; font-weight:700; } .g .h { background:#A9D3F5; font-weight:700; } .g .p { background:#FBE0F0; color:#A3006A; font-weight:700; } .l { margin-top:7px; }
+}
+</style>
+</head>
+<body>
+<div id="gate"><div class="gate">
+  <div class="logo">Team LeaveDesk</div>
+  <h1 id="gateTitle">Loading…</h1><p id="gateText" class="muted"></p><div id="gateMsg" class="gate-msg"></div>
+  <form id="gateForm" style="display:none">
+    <div class="f"><label class="lbl" for="gateEmail">Work email</label><input class="input" id="gateEmail" type="email" autocomplete="username"></div>
+    <div class="f" id="gatePassRow"><label class="lbl" for="gatePass">Password</label><input class="input" id="gatePass" type="password"></div>
+    <button class="btn btn-primary" id="gateGo" type="submit">Sign in</button>
+  </form>
+  <div class="gate-links" id="gateLinks"></div>
+</div></div>
+
+<div id="app">
+  <aside class="side"><div class="logo">Team LeaveDesk</div><nav id="nav"></nav>
+    <div class="foot"><div class="yr"><button data-act="year" data-v="-1" aria-label="Previous year">‹</button><b id="yearVal"></b><button data-act="year" data-v="1" aria-label="Next year">›</button></div>
+    <div id="sync" class="sync">● Connecting…</div><div class="who" id="who"></div><button class="out" data-act="signout">Sign out</button></div></aside>
+  <div class="topm"><b>LeaveDesk</b><div class="yr"><button data-act="year" data-v="-1" aria-label="Previous year">‹</button><b id="yearValM"></b><button data-act="year" data-v="1" aria-label="Next year">›</button></div><button class="out" data-act="signout">Sign out</button></div>
+  <main id="main"></main>
+  <nav class="navm" id="navM"></nav>
+</div>
+
+<div class="overlay" id="formModal"><div class="modal"><h2 id="fTitle"></h2><input type="hidden" id="fId">
+  <div class="f" id="fWhoRow"><label class="lbl" for="fWho">Who is off</label><select class="input" id="fWho"></select></div>
+  <div class="f"><label class="lbl" for="fPart">Full or part day</label><select class="input" id="fPart"><option value="full">Full day(s)</option><option value="am">Half day, morning off</option><option value="pm">Half day, afternoon off</option><option value="times">Part day, choose times</option></select></div>
+  <div class="g2 f"><div><label class="lbl" for="fStart">First day off</label><input class="input" type="date" id="fStart"></div><div><label class="lbl" for="fEnd">Last day off</label><input class="input" type="date" id="fEnd"></div></div>
+  <div class="g2 f" id="fTimes"><div><label class="lbl" for="fFrom">Off from</label><input class="input" type="time" id="fFrom"></div><div><label class="lbl" for="fTo">Off until</label><input class="input" type="time" id="fTo"></div></div>
+  <div class="f"><label class="lbl" for="fDays">Working days this uses</label><input class="input" type="number" id="fDays" min="0.5" step="0.5"><div class="hint" id="fHint"></div></div>
+  <label class="chk f" id="fApprRow"><input type="checkbox" id="fAppr"> This is already approved</label>
+  <div class="info" id="fInfo"></div><div class="bad-box" id="fWarn"></div>
+  <div class="end"><button class="btn btn-plain" data-act="close" data-v="formModal">Close</button><button class="btn btn-primary" id="fGo" data-act="send"></button></div></div></div>
+
+<div class="overlay" id="personModal"><div class="modal"><h2 id="pTitle"></h2><input type="hidden" id="pId">
+  <div class="f"><label class="lbl" for="pName">Full name</label><input class="input" id="pName"></div>
+  <div class="f"><label class="lbl" for="pEmail">Work email</label><input class="input" id="pEmail" type="email"></div>
+  <div class="f"><label class="lbl" for="pMgr">Manager and team</label><select class="input" id="pMgr"></select></div>
+  <div class="g2 f"><div><label class="lbl" for="pDays">Days a week</label><input class="input" id="pDays" type="number" min="0.5" max="7" step="0.5"></div><div><label class="lbl" for="pExtra">Extra service days</label><input class="input" id="pExtra" type="number" min="0" max="5"></div></div>
+  <div class="info" id="pAlt"></div>
+  <div class="f"><span class="lbl">Set working days</span><div class="wd"><label><input type="checkbox" id="pw1">Mon</label><label><input type="checkbox" id="pw2">Tue</label><label><input type="checkbox" id="pw3">Wed</label><label><input type="checkbox" id="pw4">Thu</label><label><input type="checkbox" id="pw5">Fri</label><label><input type="checkbox" id="pw6">Sat</label><label><input type="checkbox" id="pw0">Sun</label></div><div class="hint">Leave these blank if their days change from week to week.</div></div>
+  <div class="f"><label class="lbl" for="pAllow" id="pAllowLbl"></label><div style="display:flex;gap:8px"><input class="input" id="pAllow" type="number" min="0" step="0.5"><button class="btn btn-plain" data-act="workout">Work it out</button></div><div class="hint">5.6 weeks plus extra service days pro rata, rounded up to the next half day. Reduce it by hand for someone starting part way through the year.</div></div>
+  <div class="bad-box" id="pWarn"></div>
+  <div class="end"><button class="btn btn-no" id="pRemove" data-act="removeperson" style="margin-right:auto">Remove</button><button class="btn btn-plain" data-act="close" data-v="personModal">Close</button><button class="btn btn-primary" data-act="saveperson">Save</button></div></div></div>
+
+<div class="overlay" id="printModal"><div class="modal"><h2>Print leave by month</h2>
+  <div class="g2 f"><div><label class="lbl" for="prFrom">From</label><select class="input" id="prFrom"></select></div><div><label class="lbl" for="prTo">To</label><select class="input" id="prTo"></select></div></div>
+  <label class="chk"><input type="checkbox" id="prPend" checked> Include leave still waiting for approval</label><div class="hint">Each month starts on its own A4 landscape page. It prints the teams you’ve chosen on the calendar.</div>
+  <div class="end"><button class="btn btn-plain" data-act="close" data-v="printModal">Close</button><button class="btn btn-primary" data-act="doprint">Print</button></div></div></div>
+
+<div id="tip"></div><div id="toast" class="toast" role="status"></div><div id="printArea"></div>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+         sendEmailVerification, sendPasswordResetEmail, signOut } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+import { getFirestore, doc, collection, query, where, onSnapshot, getDoc, getDocs, setDoc, addDoc, updateDoc,
+         writeBatch, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+
+const app = initializeApp({
+  apiKey: 'AIzaSyBTNN2lqa39itXfMENxBLxbA7OJ1felO-A',
+  authDomain: 'caremark-leavedesk.firebaseapp.com',
+  projectId: 'caremark-leavedesk',
+  storageBucket: 'caremark-leavedesk.firebasestorage.app',
+  messagingSenderId: '1025949678937',
+  appId: '1:1025949678937:web:82d81c2475ae0cc3076048'
+});
+const auth = getAuth(app), db = getFirestore(app);
+
+// ─── State ───────────────────────────────────────────────
+let me = null;                 // my people record
+let people = {};               // email -> record
+let ents = {};                 // email -> entitlement record
+let leaveSets = {};            // query name -> Map(id -> leave)
+let unsubs = [];
+let page = 'home', year = Math.max(2027, new Date().getFullYear()), calMonth = year > new Date().getFullYear() ? 0 : new Date().getMonth(); // starts with 2027 leave
+let search = '', statusFilter = 'all', teamFilter = 'all';
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYNAMES = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+// ─── Helpers ─────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
+const pad = n => String(n).padStart(2, '0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const at = s => new Date(s + 'T12:00:00');
+const today = () => iso(new Date());
+const yearOf = s => +s.slice(0, 4);
+const fmt = s => at(s).toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short', year:'numeric' });
+const span = b => b.start === b.end ? fmt(b.start) : `${fmt(b.start)} to ${fmt(b.end)}`;
+const dayLabel = n => `${n} day${n === 1 ? '' : 's'}`;
+const isWe = s => [0, 6].includes(at(s).getDay());
+const clock = t => { const [h, m] = t.split(':').map(Number); return `${h%12||12}${m?':'+pad(m):''}${h<12?'am':'pm'}`; };
+const isOwner = () => me && me.role === 'owner';
+const isBoss = () => me && (me.role === 'owner' || me.role === 'manager');
+const canManage = email => isOwner() || (me.role === 'manager' && people[email] && people[email].manager === me.id);
+const nameOf = email => people[email] ? people[email].name : 'Former staff';
+const staff = () => Object.values(people).filter(p => p.role === 'staff' && p.active !== false)
+  .sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || a.name.localeCompare(b.name));
+const teams = () => [...new Set(staff().map(p => p.team))];
+const initials = n => n.trim().split(/\s+/).map(w => w[0]).join('').toUpperCase().slice(0, 2);
+const COLOURS = ['#1B2F6E','#0072CE','#3E7D2B','#A3006A','#0B7285','#6B4E9B','#9A5B13','#B03A2E'];
+const colourOf = p => COLOURS[Math.max(0, teams().indexOf(p.team)) % COLOURS.length];
+const avatar = p => `<div class="avatar" style="background:${colourOf(p)}">${esc(initials(p.name))}</div>`;
+const millis = t => !t ? Date.now() : t.toMillis ? t.toMillis() : +new Date(t);
+
+function allLeave() {
+  const m = new Map();
+  Object.values(leaveSets).forEach(s => s.forEach((v, k) => m.set(k, v)));
+  return [...m.values()].filter(b => people[b.email]);
+}
+const live = () => allLeave().filter(b => people[b.email].active !== false && (b.status === 'approved' || b.status === 'pending'));
+const partText = b => b.part === 'am' ? 'Morning off' : b.part === 'pm' ? 'Afternoon off'
+  : b.part === 'times' && b.timeFrom ? `Off ${clock(b.timeFrom)} to ${clock(b.timeTo)}` : b.start === b.end ? 'Full day' : 'Full days';
+
+// Allowance: the latest year set, up to the year asked for
+function allowance(email, yr) {
+  const a = (ents[email] || {}).allowances || {};
+  const ys = Object.keys(a).map(Number).filter(y => y <= yr && a[y] != null);
+  return ys.length ? a[Math.max(...ys)] : null;
+}
+function used(email, yr, status, except) {
+  return r2(allLeave().filter(b => b.email === email && b.status === status && yearOf(b.start) === yr && b.id !== except)
+    .reduce((s, b) => s + b.days, 0));
+}
+// 5.6 weeks + extra service days pro rata, always rounded UP to the next half day
+const workOut = (dpw, extra) => Math.ceil(r2(dpw * 5.6 + (extra || 0) * dpw / 5) * 2 - 1e-9) / 2;
+
+// Working days a request would normally use. People choose their own days, so this is a starting point they can change.
+function mondayOf(s) { const d = at(s); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return iso(d); }
+function weekDays(e, monday) {
+  if (e.altDays && e.altFrom) {
+    const w = Math.round((at(monday) - at(e.altFrom)) / 6048e5);
+    return e.altDays[((w % 2) + 2) % 2];
+  }
+  return e.daysPerWeek || 5;
+}
+function suggestDays(email, s, e) {
+  const ent = ents[email] || {}, fixed = ent.workDays && ent.workDays.length ? ent.workDays : null, weeks = {};
+  for (const d = at(s), end = at(e); d <= end; d.setDate(d.getDate() + 1)) {
+    if (fixed && !fixed.includes(d.getDay())) continue;
+    const k = mondayOf(iso(d)); weeks[k] = (weeks[k] || 0) + 1;
+  }
+  return Object.entries(weeks).reduce((t, [k, n]) => t + (fixed ? n : Math.min(n, weekDays(ent, k))), 0);
+}
+function patternText(e) {
+  if (!e) return '';
+  if (e.altDays) return `${e.altDays[0]} days one week, ${e.altDays[1]} the next`;
+  if (e.workDays && e.workDays.length) return e.workDays.map(d => DAYNAMES[d]).join(', ');
+  return e.daysPerWeek ? `${e.daysPerWeek} days a week, days vary` : 'To be confirmed';
+}
+const teamOff = b => live().filter(x => x.email !== b.email && people[x.email].team === (people[b.email]||{}).team && x.start <= b.end && x.end >= b.start);
+
+function toast(msg, bad) {
+  const t = $('toast'); t.textContent = msg; t.className = 'toast show' + (bad ? ' bad' : '');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.className = 'toast', bad ? 7000 : 3500);
+}
+async function save(work, done) {
+  try { await work(); if (done) toast(done); return true; }
+  catch (e) {
+    console.error(e);
+    toast(e.code === 'permission-denied' ? 'Not saved: you do not have permission to do that.' : 'Not saved. Please check your internet connection and try again.', true);
+    return false;
+  }
+}
+const open = id => $(id).classList.add('open');
+const close = id => $(id).classList.remove('open');
+
+// ─── Signing in ──────────────────────────────────────────
+let authMode = 'in';
+function showGate(mode, msg, ok) {
+  authMode = mode;
+  $('gate').style.display = 'flex'; $('app').style.display = 'none';
+  const form = ['in', 'new', 'forgot'].includes(mode);
+  $('gateForm').style.display = form ? '' : 'none';
+  $('gateTitle').textContent = { in:'Sign in', new:'First time here', forgot:'Reset your password', verify:'Check your email', none:'Not set up yet', setup:'Set up LeaveDesk', load:'Loading…' }[mode];
+  $('gateText').innerHTML = {
+    in:'Use your Caremark work email.',
+    new:'Enter your Caremark work email and choose a password of at least 8 characters. We’ll email you a link to confirm it’s you.',
+    forgot:'Enter your work email and we’ll send you a link to choose a new password.',
+    verify:`We’ve sent a link to <b>${esc(auth.currentUser && auth.currentUser.email)}</b>. Click it, then come back here. If you can’t see it, check your junk folder.`,
+    none:`<b>${esc(auth.currentUser && auth.currentUser.email)}</b> isn’t on LeaveDesk. Please check with your manager that this is the email they have for you.`,
+    setup:'You’re signed in as the owner. Choose the staff setup file to add your team.',
+    load:'' }[mode];
+  $('gatePassRow').style.display = mode === 'forgot' ? 'none' : '';
+  $('gatePass').autocomplete = mode === 'new' ? 'new-password' : 'current-password';
+  $('gateGo').textContent = { in:'Sign in', new:'Create my login', forgot:'Send the link' }[mode] || '';
+  $('gateLinks').innerHTML = {
+    in:'<button data-act="gate" data-v="new">First time here? Create your login</button><button data-act="gate" data-v="forgot">Forgotten your password?</button>',
+    new:'<button data-act="gate" data-v="in">Back to sign in</button>',
+    forgot:'<button data-act="gate" data-v="in">Back to sign in</button>',
+    verify:'<button class="btn btn-primary" data-act="verified">I’ve clicked the link</button><button data-act="resend">Send it again</button><button data-act="signout">Use a different email</button>',
+    none:'<button data-act="signout">Use a different email</button>',
+    setup:'<label class="btn btn-primary">Choose the setup file<input type="file" accept=".json" data-file="setup" hidden></label><button data-act="signout">Sign out</button>',
+    load:'' }[mode];
+  const m = $('gateMsg'); m.textContent = msg || ''; m.className = 'gate-msg' + (msg ? ok ? ' ok' : ' bad' : '');
+}
+const authError = c => ({
+  'auth/invalid-credential':'That email or password isn’t right. If this is your first time, create your login below.',
+  'auth/wrong-password':'That email or password isn’t right.', 'auth/user-not-found':'That email or password isn’t right.',
+  'auth/email-already-in-use':'You already have a login. Go back and sign in, or reset your password.',
+  'auth/invalid-email':'That doesn’t look like an email address.',
+  'auth/weak-password':'Please choose a longer password.',
+  'auth/too-many-requests':'Too many tries. Please wait a few minutes and try again.',
+  'auth/network-request-failed':'There’s no internet connection. Please try again.' }[c] || 'Something went wrong. Please try again.');
+
+async function gateSubmit() {
+  const email = $('gateEmail').value.trim().toLowerCase(), pass = $('gatePass').value;
+  if (!email) return showGate(authMode, 'Please enter your work email.');
+  if (authMode === 'new' && pass.length < 8) return showGate('new', 'Please choose a password of at least 8 characters.');
+  $('gateGo').disabled = true;
+  try {
+    if (authMode === 'in') await signInWithEmailAndPassword(auth, email, pass);
+    else if (authMode === 'new') { const c = await createUserWithEmailAndPassword(auth, email, pass); await sendEmailVerification(c.user); }
+    else { await sendPasswordResetEmail(auth, email); showGate('in', 'If you have a login, the link is on its way. Check your junk folder too.', true); }
+    $('gatePass').value = '';
+  } catch (e) { showGate(authMode, authError(e.code)); }
+  $('gateGo').disabled = false;
+}
+
+function stopAll() { unsubs.forEach(u => u()); unsubs = []; people = {}; ents = {}; leaveSets = {}; me = null; }
+
+async function start(user) {
+  stopAll();
+  if (!user) return showGate('in');
+  if (!user.emailVerified) return showGate('verify');
+  showGate('load');
+  const email = user.email.toLowerCase();
+  try {
+    let rec = null;
+    try { const d = await getDoc(doc(db, 'people', email)); rec = d.exists() ? d.data() : null; }
+    catch (e) { if (e.code !== 'permission-denied') throw e; return showGate('none'); }
+    if (!rec) return showGate('setup');      // only the owner can read a missing record
+    if (rec.active === false) return showGate('none');
+    me = { id: email, ...rec };
+  } catch (e) {
+    console.error(e);
+    showGate('in', 'Couldn’t reach LeaveDesk. Please check your internet connection and refresh the page.'); return;
+  }
+  const lost = e => { console.error(e); $('sync').className = 'sync bad'; $('sync').textContent = '● Not connected. Please refresh'; };
+  const ready = new Set(); let need = 0, shown = false;
+  const got = k => {
+    ready.add(k);
+    if (ready.size >= need && !shown) { shown = true; $('gate').style.display = 'none'; $('app').style.display = 'flex'; }
+    if (shown) render();
+  };
+  const watch = (k, q, fn) => { need++; unsubs.push(onSnapshot(q, s => { fn(s); $('sync').className = 'sync'; $('sync').textContent = '● Connected'; got(k); }, lost)); };
+  watch('people', collection(db, 'people'), s => {
+    people = {}; s.forEach(d => people[d.id] = { id: d.id, ...d.data() });
+    if (people[email]) me = people[email];
+  });
+  const leave = (k, q) => watch(k, q, s => { const m = new Map(); s.forEach(d => m.set(d.id, { id: d.id, ...d.data() })); leaveSets[k] = m; });
+  const L = collection(db, 'leave'), E = collection(db, 'entitlements');
+  const setEnts = s => { ents = {}; s.forEach(d => ents[d.id] = d.data()); };
+  if (me.role === 'owner') { leave('all', L); watch('ents', E, setEnts); }
+  else {
+    leave('approved', query(L, where('status', '==', 'approved')));
+    if (me.role === 'manager') {
+      leave('team', query(L, where('manager', '==', email)));
+      watch('ents', query(E, where('manager', '==', email)), setEnts);
+    } else {
+      leave('mine', query(L, where('email', '==', email)));
+      watch('ents', doc(db, 'entitlements', email), d => { ents = d.exists() ? { [email]: d.data() } : {}; });
+    }
+  }
+}
+onAuthStateChanged(auth, start);
+
+// ─── Pages ───────────────────────────────────────────────
+let lastPage = null;
+function render() {
+  if (!me) return;
+  const main = $('main'), a = document.activeElement;
+  const typing = a && a.id === 'search' ? [a.selectionStart, a.selectionEnd] : null;
+  const wrap = main.querySelector('.cal-wrap'), pos = [main.scrollTop, wrap ? wrap.scrollLeft : 0];
+  hideTip();
+  const waiting = live().filter(b => b.status === 'pending' && canManage(b.email)).length;
+  $('who').innerHTML = `<b>${esc(me.name)}</b><br>${me.role === 'owner' ? 'Owner' : me.role === 'manager' ? 'Manager' : esc(me.team)}`;
+  $('yearVal').textContent = $('yearValM').textContent = year;
+  const items = [['home','Home'], ['calendar','Calendar'], ['requests', isBoss() ? 'Requests' : 'My requests'], ...(isBoss() ? [['team', isOwner() ? 'Staff' : 'My team']] : [])];
+  $('nav').innerHTML = $('navM').innerHTML = items.map(([k, l]) => `<button class="nav-item ${page===k?'active':''}" data-act="page" data-v="${k}">${l}${k==='requests'&&isBoss()&&waiting?`<span class="count">${waiting}</span>`:''}</button>`).join('');
+  main.innerHTML = { home: viewHome, calendar: viewCalendar, requests: viewRequests, team: viewTeam }[page]();
+  if (lastPage === page) {
+    main.scrollTop = pos[0]; const w = main.querySelector('.cal-wrap'); if (w) w.scrollLeft = pos[1];
+    if (typing && $('search')) { $('search').focus({ preventScroll: true }); $('search').setSelectionRange(...typing); }
+  } else main.scrollTop = 0;
+  lastPage = page;
+}
+const head = (t, sub, btns = '') => `<div class="page-header"><div><h1>${t}</h1><div class="sub">${sub}</div></div><div class="actions">${btns}</div></div>`;
+const askBtn = () => `<button class="btn btn-primary" data-act="new">${isBoss() ? '+ Add leave' : '+ Request leave'}</button>`;
+const badge = s => `<span class="badge b-${s}">${{ pending:'Waiting', approved:'Approved', declined:'Declined', cancelled:'Cancelled' }[s]}</span>`;
+
+function balance(email) {
+  const a = allowance(email, year), t = used(email, year, 'approved'), p = used(email, year, 'pending');
+  return { a, t, p, left: a == null ? null : r2(a - t) };
+}
+function viewHome() {
+  const t = today(), offToday = live().filter(b => b.status === 'approved' && b.start <= t && b.end >= t);
+  const soon = iso(new Date(Date.now() + 30 * 864e5));
+  const next = live().filter(b => b.status === 'approved' && b.start > t && b.start <= soon).sort((a, b) => a.start.localeCompare(b.start));
+  const line = b => `<div class="row">${avatar(people[b.email])}<div class="grow"><b>${esc(nameOf(b.email))}</b><div class="muted">${span(b)}</div></div><div class="right muted">${b.start===b.end?partText(b):''}</div></div>`;
+  let top = '';
+  if (me.role === 'staff') {
+    const b = balance(me.id);
+    top = `<div class="tiles">
+      <div class="tile main"><span>Left to book in ${year}</span><b>${b.left == null ? '–' : b.left}</b><span>${b.a == null ? 'Your entitlement isn’t set yet' : `out of ${dayLabel(b.a)}`}</span></div>
+      <div class="tile"><span>Approved</span><b>${b.t}</b><span>days in ${year}</span></div>
+      <div class="tile"><span>Waiting for approval</span><b>${b.p}</b><span>days in ${year}</span></div></div>`;
+  } else {
+    const w = live().filter(b => b.status === 'pending' && canManage(b.email)).sort((a, b) => millis(a.createdAt) - millis(b.createdAt));
+    top = `<div class="card"><div class="card-h">Waiting for your approval <span class="muted">oldest first</span></div>${w.length ? w.map(reqCard).join('') : '<div class="empty">Nothing waiting. You’re up to date.</div>'}</div>`;
+  }
+  return head(`Hello, ${esc(me.name.split(' ')[0])}`, fmt(t), askBtn()) + top +
+    `<div class="two"><div class="card"><div class="card-h">Off today</div>${offToday.length ? offToday.map(line).join('') : '<div class="empty">Nobody is on leave today.</div>'}</div>
+     <div class="card"><div class="card-h">Off in the next 30 days</div>${next.length ? next.map(line).join('') : '<div class="empty">No leave booked.</div>'}</div></div>`;
+}
+function reqCard(b) {
+  const p = people[b.email], off = teamOff(b), bal = balanceFor(b), when = b.createdAt ? iso(new Date(millis(b.createdAt))) : today();
+  const own = b.email === me.id, boss = canManage(b.email);
+  let btn = '';
+  if (boss && b.status === 'pending') btn += `<button class="btn btn-ok" data-act="decide" data-id="${b.id}" data-v="approved">Approve</button><button class="btn btn-no" data-act="decide" data-id="${b.id}" data-v="declined">Decline</button>`;
+  if ((boss && b.status !== 'cancelled') || (own && b.status === 'pending')) btn += `<button class="btn btn-plain" data-act="edit" data-id="${b.id}">Change</button>`;
+  if ((boss && b.status === 'approved') || (own && b.status === 'pending')) btn += `<button class="btn btn-plain" data-act="decide" data-id="${b.id}" data-v="cancelled">Cancel leave</button>`;
+  if (boss && !own && b.status !== 'pending') btn += `<button class="btn btn-plain" data-act="mail" data-id="${b.id}">Email them</button>`;
+  return `<div class="req"><div class="row nob">${avatar(p)}<div class="grow"><b>${esc(p.name)}</b> <span class="muted">${esc(p.team)}</span>
+      <div><b>${span(b)}</b></div><div class="muted">${dayLabel(b.days)}, ${partText(b).toLowerCase()}. Asked on ${fmt(when)}</div></div>${badge(b.status)}</div>
+    ${boss && b.status === 'pending' ? `<div class="note ${off.length ? 'warn' : ''}">${off.length ? `<b>Also off in ${esc(p.team)}:</b> ` + off.map(x => `${esc(nameOf(x.email))} (${span(x)}${x.status === 'pending' ? ', waiting' : ''})`).join('; ') : `Nobody else in ${esc(p.team)} is off on these dates.`}${bal}</div>` : ''}
+    ${btn ? `<div class="btns">${btn}</div>` : ''}</div>`;
+}
+function balanceFor(b) {
+  const y = yearOf(b.start), a = allowance(b.email, y);
+  if (a == null) return '<br>Their entitlement isn’t set yet.';
+  const left = r2(a - used(b.email, y, 'approved', b.id) - b.days);
+  return `<br>${left < 0 ? `<b>This is ${dayLabel(-left)} more than they have left for ${y}.</b>` : `They’d have ${dayLabel(left)} left for ${y}.`}`;
+}
+function viewRequests() {
+  const q = search.trim().toLowerCase();
+  let list = allLeave().filter(b => (isBoss() ? canManage(b.email) : b.email === me.id) && yearOf(b.start) === year);
+  if (statusFilter !== 'all') list = list.filter(b => b.status === statusFilter);
+  if (q) list = list.filter(b => (nameOf(b.email) + ' ' + people[b.email].team).toLowerCase().includes(q));
+  list.sort((a, b) => a.start.localeCompare(b.start));
+  return head(isBoss() ? 'Requests' : 'My requests', `${list.length} in ${year}`, (isBoss() ? `<input id="search" class="input" placeholder="Search by name or team" value="${esc(search)}">` : '') + askBtn()) +
+    `<div class="pills">${['all','pending','approved','declined','cancelled'].map(s => `<button class="pill ${statusFilter===s?'on':''}" data-act="status" data-v="${s}">${{all:'All',pending:'Waiting',approved:'Approved',declined:'Declined',cancelled:'Cancelled'}[s]}</button>`).join('')}</div>
+    <div class="card">${list.length ? list.map(reqCard).join('') : '<div class="empty">Nothing to show.</div>'}</div>`;
+}
+function viewTeam() {
+  const list = staff().filter(p => canManage(p.id));
+  return head(isOwner() ? 'Staff' : 'My team', `${list.length} people, ${year} leave`, isOwner() ? `<button class="btn btn-plain" data-act="backup">Download backup</button><button class="btn btn-primary" data-act="person">+ Add person</button>` : '') +
+    `<div class="card scroll"><table class="tbl"><thead><tr><th>Name</th><th>Team</th><th>Works</th><th>Entitlement</th><th>Approved</th><th>Waiting</th><th>Left</th>${isOwner()?'<th></th>':''}</tr></thead><tbody>
+    ${list.map(p => { const b = balance(p.id), e = ents[p.id]; return `<tr><td><div class="row nob np">${avatar(p)}<b>${esc(p.name)}</b></div></td><td>${esc(p.team)}</td><td>${esc(patternText(e))}</td><td>${b.a == null ? 'Not set' : dayLabel(b.a)}</td><td>${b.t}</td><td>${b.p}</td><td><b class="${b.left != null && b.left < 0 ? 'red' : ''}">${b.left == null ? '–' : b.left}</b></td>${isOwner()?`<td><button class="btn btn-plain" data-act="person" data-id="${esc(p.id)}">Edit</button></td>`:''}</tr>`; }).join('')}
+    </tbody></table></div>${isOwner() ? '<p class="muted">Managers can see their own team here, but only you can change entitlements or staff.</p>' : ''}`;
+}
+
+// ─── Calendar ────────────────────────────────────────────
+function monthDays(m) { const n = new Date(year, m + 1, 0).getDate(); return Array.from({ length: n }, (_, i) => `${year}-${pad(m+1)}-${pad(i+1)}`); }
+const onDay = (email, d) => live().filter(b => b.email === email && b.start <= d && b.end >= d).sort((a, b) => a.status.localeCompare(b.status));
+function viewCalendar() {
+  const one = calMonth !== 'all', months = one ? [calMonth] : MONTHS.map((_, i) => i), days = months.flatMap(monthDays), t = today();
+  const shown = teams().filter(x => teamFilter === 'all' || x === teamFilter);
+  const all = live();
+  return head('Calendar', `${one ? MONTHS[calMonth] : 'All of'} ${year}. Hover over or tap a coloured day for details`, `<button class="btn btn-plain" data-act="print">Print</button>` + askBtn()) +
+    `<div class="pills"><button class="pill ${one?'':'on'}" data-act="month" data-v="all">Full year</button>${MONTHS.map((m, i) => `<button class="pill ${calMonth===i?'on':''}" data-act="month" data-v="${i}">${m.slice(0,3)}</button>`).join('')}</div>
+    <div class="pills"><button class="pill ${teamFilter==='all'?'on':''}" data-act="team" data-v="all">All teams</button>${teams().map(x => `<button class="pill ${teamFilter===x?'on':''}" data-act="team" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+    <div class="key"><span><i class="k a"></i>Approved</span><span><i class="k h"></i>Half or part day</span><span><i class="k p"></i>Waiting</span></div>
+    <div class="card cal-wrap"><table class="cal ${one?'m1':''}"><thead><tr><th class="nm"></th>${months.map(m => `<th class="mon" colspan="${monthDays(m).length}">${MONTHS[m]}</th>`).join('')}</tr>
+    <tr><th class="nm"></th>${days.map(d => `<th class="${d===t?'now':''}">${one ? DAYNAMES[at(d).getDay()][0] + '<br>' : ''}${+d.slice(8)}</th>`).join('')}</tr></thead><tbody>
+    ${shown.map(tm => `<tr class="tm"><td class="nm">${esc(tm)}</td><td colspan="${days.length}"></td></tr>` + staff().filter(p => p.team === tm).map(p => {
+      const mine = all.filter(b => b.email === p.id);
+      return `<tr><td class="nm">${esc(p.name)}</td>${days.map(d => {
+        const b = mine.filter(x => x.start <= d && x.end >= d).sort((x, y) => x.status.localeCompare(y.status))[0];
+        if (!b) return `<td class="${isWe(d)?'we':''}"></td>`;
+        const half = b.part !== 'full';
+        return `<td class="${isWe(d)?'we':''}"><div class="d ${b.status} ${half ? b.part === 'pm' ? 'pm' : 'am' : ''}" style="--c:${b.status==='approved'?colourOf(p):'#E08A00'}" data-p="${esc(p.id)}" data-d="${d}">${one && half ? '<span>½</span>' : ''}</div></td>`;
+      }).join('')}</tr>`; }).join('')).join('')}
+    </tbody></table></div>`;
+}
+function hideTip() { $('tip').style.display = 'none'; }
+function showTip(el) {
+  const p = people[el.dataset.p], d = el.dataset.d, tip = $('tip'); if (!p) return;
+  tip.innerHTML = `<b>${esc(p.name)}</b><div class="dim">${esc(p.team)}</div>` + onDay(p.id, d).map(b => `<div class="tb"><b>${partText(b)}, ${dayLabel(b.days)}</b><br>${span(b)}<br>${b.status === 'approved' ? '✓ Approved' : 'Waiting for approval'}</div>`).join('');
+  tip.style.display = 'block';
+  const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width/2 - w/2)) + 'px';
+  tip.style.top = (r.top - h - 8 > 8 ? r.top - h - 8 : r.bottom + 8) + 'px';
+}
+
+// ─── Request form ────────────────────────────────────────
+let formAuto = true;
+function openForm(b) {
+  const pick = isBoss() ? staff().filter(p => canManage(p.id)) : [me];
+  $('fTitle').textContent = b ? 'Change leave' : isBoss() ? 'Add leave' : 'Request leave';
+  $('fId').value = b ? b.id : '';
+  $('fWho').innerHTML = pick.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+  if (b) $('fWho').value = b.email;
+  $('fWho').disabled = !!b; $('fWhoRow').style.display = isBoss() ? '' : 'none';
+  $('fStart').value = b ? b.start : ''; $('fEnd').value = b ? b.end : ''; $('fPart').value = b ? b.part : 'full';
+  $('fFrom').value = b && b.timeFrom || ''; $('fTo').value = b && b.timeTo || ''; $('fDays').value = b ? b.days : '';
+  $('fApprRow').style.display = isBoss() && !b ? '' : 'none'; $('fAppr').checked = true;
+  $('fGo').textContent = b ? 'Save changes' : isBoss() ? 'Add leave' : 'Send request';
+  formAuto = !b; formUpdate(); open('formModal');
+}
+function formUpdate() {
+  const email = $('fWho').value, s = $('fStart').value, p = $('fPart').value;
+  if (s && (!$('fEnd').value || $('fEnd').value < s || p !== 'full')) $('fEnd').value = s;
+  const e = $('fEnd').value;
+  $('fEnd').disabled = p !== 'full';
+  $('fTimes').style.display = p === 'times' ? '' : 'none';
+  const sug = s && e ? p === 'full' ? suggestDays(email, s, e) : 0.5 : null;
+  if (formAuto && sug != null) $('fDays').value = sug || '';
+  const ent = ents[email], n = parseFloat($('fDays').value), out = [], bad = [];
+  $('fHint').textContent = ent && ent.workDays && ent.workDays.length ? `Counted from the usual working days: ${patternText(ent)}. Change it if that’s different.`
+    : 'Count only the days that would have been worked. We’ve filled in a full week’s worth; please change it if it’s fewer.';
+  if (s && e && n > 0) {
+    const y = yearOf(s), a = allowance(email, y);
+    if (a != null) { const left = r2(a - used(email, y, 'approved', $('fId').value) - used(email, y, 'pending', $('fId').value) - n);
+      left < 0 ? bad.push(`This is ${dayLabel(-left)} more than the ${y} entitlement, counting anything still waiting.`) : out.push(`${dayLabel(left)} would be left for ${y}, counting anything still waiting.`); }
+    const clash = live().find(b => b.email === email && b.id !== $('fId').value && b.start <= e && b.end >= s);
+    if (clash) bad.push(`There’s already leave on ${span(clash)}.`);
+    const others = people[email] ? live().filter(x => x.email !== email && people[x.email].team === people[email].team && x.start <= e && x.end >= s) : [];
+    if (others.length) out.push('Also off in the team: ' + others.map(x => `${nameOf(x.email)} (${span(x)})`).join('; ') + '.');
+  }
+  $('fInfo').textContent = out.join(' '); $('fInfo').style.display = out.length ? '' : 'none';
+  $('fWarn').textContent = bad.join(' '); $('fWarn').style.display = bad.length ? '' : 'none';
+}
+async function submitForm() {
+  const id = $('fId').value, email = $('fWho').value, s = $('fStart').value, e = $('fEnd').value, part = $('fPart').value, days = parseFloat($('fDays').value);
+  const stop = t => { $('fWarn').textContent = t; $('fWarn').style.display = ''; };
+  if (!s || !e) return stop('Please choose the first and last day.');
+  if (e < s) return stop('The last day needs to be the same as or after the first day.');
+  if (!(days > 0) || days > 60 || days * 2 % 1) return stop('Please enter the number of working days, in whole or half days.');
+  const cal = Math.round((at(e) - at(s)) / 864e5) + 1;
+  if (days > cal) return stop(`That’s more working days than there are days between those dates (${cal}).`);
+  if (part === 'times' && (!$('fFrom').value || !$('fTo').value || $('fTo').value <= $('fFrom').value)) return stop('Please choose the times off, with the end time after the start time.');
+  const d = { start: s, end: e, days, part, timeFrom: part === 'times' ? $('fFrom').value : '', timeTo: part === 'times' ? $('fTo').value : '', updatedAt: serverTimestamp() };
+  $('fGo').disabled = true;
+  let ok;
+  if (id) ok = await save(() => updateDoc(doc(db, 'leave', id), d), 'Saved');
+  else {
+    const direct = isBoss() && $('fAppr').checked;
+    const rec = { ...d, email, manager: people[email].manager || '', status: direct ? 'approved' : 'pending', createdAt: serverTimestamp(), createdBy: me.id };
+    if (direct) { rec.decidedAt = serverTimestamp(); rec.decidedBy = me.id; }
+    ok = await save(() => addDoc(collection(db, 'leave'), rec), direct ? 'Leave added' : 'Request sent');
+    if (ok && !isBoss()) mailTo(me.manager, `Leave request: ${me.name}`, `Hi ${nameOf(me.manager).split(' ')[0]},\n\nI've asked for leave on LeaveDesk:\n\n${span(d)}\n${dayLabel(days)}, ${partText(d).toLowerCase()}\n\nCould you take a look when you get a chance?\n\nThanks,\n${me.name.split(' ')[0]}`);
+  }
+  $('fGo').disabled = false;
+  if (ok) close('formModal');
+}
+function mailTo(to, subject, body) { if (to) location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`; }
+function mailDecision(b) {
+  const first = nameOf(b.email).split(' ')[0], what = `${span(b)} (${dayLabel(b.days)}, ${partText(b).toLowerCase()})`;
+  const text = { approved: `Your leave is approved:\n\n${what}`, declined: `I'm sorry, but I can't approve this leave:\n\n${what}\n\nPlease give me a shout if you'd like to talk about other dates.`, cancelled: `This leave has been cancelled on LeaveDesk:\n\n${what}` }[b.status];
+  mailTo(b.email, `Your leave: ${span(b)}`, `Hi ${first},\n\n${text}\n\nThanks,\n${me.name.split(' ')[0]}`);
+}
+
+// ─── Staff (owner only) ──────────────────────────────────
+function openPerson(id) {
+  const p = people[id] || {}, e = ents[id] || {};
+  $('pTitle').textContent = id ? `Edit ${p.name}` : 'Add person';
+  $('pId').value = id || ''; $('pName').value = p.name || ''; $('pEmail').value = id || ''; $('pEmail').disabled = !!id;
+  const mgrs = Object.values(people).filter(x => x.role === 'manager');
+  $('pMgr').innerHTML = mgrs.map(x => `<option value="${esc(x.id)}">${esc(x.name)} (${esc(x.team)})</option>`).join('');
+  if (p.manager) $('pMgr').value = p.manager;
+  $('pDays').value = e.daysPerWeek || ''; $('pExtra').value = e.extraDays || '';
+  for (let d = 0; d < 7; d++) $('pw' + d).checked = !!(e.workDays && e.workDays.includes(d));
+  $('pAllowLbl').textContent = `Entitlement for ${year} (days)`; $('pAllow').value = allowance(id, year) ?? '';
+  $('pAlt').style.display = e.altDays ? '' : 'none'; $('pAlt').textContent = e.altDays ? `Alternating weeks: ${e.altDays[0]} days in the week of ${fmt(e.altFrom)}, then ${e.altDays[1]}, and so on.` : '';
+  $('pRemove').style.display = id ? '' : 'none'; $('pWarn').style.display = 'none';
+  open('personModal');
+}
+async function savePerson() {
+  const stop = t => { $('pWarn').textContent = t; $('pWarn').style.display = ''; };
+  const id = $('pId').value, email = id || $('pEmail').value.trim().toLowerCase(), name = $('pName').value.trim(), mgr = $('pMgr').value;
+  if (!name || !/^[^@\s\/]+@[^@\s\/]+\.[^@\s\/]+$/.test(email)) return stop('Please enter a name and a work email.');
+  if (!id && people[email]) return stop('That email is already on LeaveDesk.');
+  const old = ents[email] || {}, dpw = parseFloat($('pDays').value) || null, a = parseFloat($('pAllow').value);
+  const e = { manager: mgr, daysPerWeek: dpw, extraDays: parseFloat($('pExtra').value) || 0, workDays: [0,1,2,3,4,5,6].filter(d => $('pw' + d).checked), allowances: { ...(old.allowances || {}) } };
+  if (a >= 0) e.allowances[year] = a;
+  if (old.altDays) { e.altDays = old.altDays; e.altFrom = old.altFrom; }
+  const p = { name, team: people[mgr].team, manager: mgr, role: 'staff', active: true, order: people[email] && people[email].order != null ? people[email].order : 99 };
+  const moved = id && people[id].manager !== mgr ? allLeave().filter(b => b.email === id) : [];
+  if (await save(async () => {
+    const w = writeBatch(db);
+    w.set(doc(db, 'people', email), p); w.set(doc(db, 'entitlements', email), e);
+    moved.forEach(b => w.update(doc(db, 'leave', b.id), { manager: mgr }));
+    await w.commit();
+  }, 'Saved')) close('personModal');
+}
+async function removePerson() {
+  const id = $('pId').value;
+  if (!confirm(`Remove ${people[id].name} from LeaveDesk?\n\nThey won't be able to sign in and won't show on the calendar. Their leave history is kept.`)) return;
+  if (await save(() => updateDoc(doc(db, 'people', id), { active: false }), 'Removed')) close('personModal');
+}
+
+// ─── Backup and setup (owner only) ───────────────────────
+const plain = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v && v.toDate ? v.toDate().toISOString() : v]));
+async function backup() {
+  await save(async () => {
+    const out = { app: 'caremark-team-leavedesk', made: new Date().toISOString() };
+    for (const c of ['people', 'entitlements', 'leave']) { out[c] = {}; (await getDocs(collection(db, c))).forEach(d => out[c][d.id] = plain(d.data())); }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' }));
+    a.download = `team-leavedesk-backup-${today()}.json`; document.body.appendChild(a); a.click(); a.remove();
+  }, 'Backup downloaded');
+}
+async function setup(file) {
+  let d; try { d = JSON.parse(await file.text()); } catch (e) { return showGate('setup', 'That isn’t the right file.'); }
+  if (d.app !== 'caremark-team-leavedesk' || !d.people) return showGate('setup', 'That isn’t the right file.');
+  showGate('load', 'Adding your team…', true);
+  try {
+    const all = ['people', 'entitlements', 'leave'].flatMap(c => Object.entries(d[c] || {}).map(([id, v]) => [c, id, v]));
+    for (let i = 0; i < all.length; i += 400) { const w = writeBatch(db); all.slice(i, i + 400).forEach(([c, id, v]) => w.set(doc(db, c, id), v)); await w.commit(); }
+    start(auth.currentUser);
+  } catch (e) { console.error(e); showGate('setup', 'That didn’t save. Please check the lock-down rules are published in Firebase, then try again.'); }
+}
+
+// ─── Print ───────────────────────────────────────────────
+function openPrint() {
+  const o = MONTHS.map((m, i) => `<option value="${i}">${m} ${year}</option>`).join('');
+  $('prFrom').innerHTML = $('prTo').innerHTML = o;
+  $('prFrom').value = calMonth === 'all' ? 0 : calMonth; $('prTo').value = calMonth === 'all' ? 11 : calMonth;
+  open('printModal');
+}
+function doPrint() {
+  const from = +$('prFrom').value, to = +$('prTo').value, pend = $('prPend').checked;
+  if (to < from) return toast('The “to” month needs to be after the “from” month.', true);
+  const ppl = staff().filter(p => teamFilter === 'all' || p.team === teamFilter), src = live().filter(b => ppl.includes(people[b.email]) && (pend || b.status === 'approved'));
+  let h = '';
+  for (let m = from; m <= to; m++) {
+    const days = monthDays(m), list = src.filter(b => b.start <= days[days.length-1] && b.end >= days[0]).sort((a, b) => a.start.localeCompare(b.start));
+    h += `<section class="pm"><div class="pm-h"><b>${teamFilter === 'all' ? 'Team leave' : esc(teamFilter) + ' leave'}: ${MONTHS[m]} ${year}</b><span>Printed ${fmt(today())}</span></div>
+      <div class="pm-k"><b>X</b> = off &nbsp; <b>½</b> = half or part day ${pend ? '&nbsp; <b>P</b> = waiting for approval' : ''} &nbsp; Grey = Saturday and Sunday</div>
+      <table class="g"><thead><tr><th>Name</th>${days.map(d => `<th class="${isWe(d)?'we':''}">${DAYNAMES[at(d).getDay()][0]}<br>${+d.slice(8)}</th>`).join('')}</tr></thead><tbody>${ppl.map(p => `<tr><td>${esc(p.name)}</td>${days.map(d => {
+        const b = src.filter(x => x.email === p.id && x.start <= d && x.end >= d).sort((x, y) => x.status.localeCompare(y.status))[0];
+        return !b ? `<td class="${isWe(d)?'we':''}"></td>` : b.status === 'pending' ? '<td class="p">P</td>' : b.part !== 'full' ? '<td class="h">½</td>' : '<td class="x">X</td>'; }).join('')}</tr>`).join('')}</tbody></table>
+      <table class="l"><thead><tr><th>Who</th><th>Team</th><th>First day off</th><th>Last day off</th><th>Days used</th><th>Full or part day</th><th>Status</th></tr></thead><tbody>${list.length ? list.map(b => `<tr><td><b>${esc(nameOf(b.email))}</b></td><td>${esc(people[b.email].team)}</td><td>${fmt(b.start)}</td><td>${fmt(b.end)}</td><td>${b.days}</td><td>${partText(b)}</td><td>${b.status === 'approved' ? 'Approved' : 'Waiting for approval'}</td></tr>`).join('') : '<tr><td colspan="7">No leave booked this month.</td></tr>'}</tbody></table></section>`;
+  }
+  $('printArea').innerHTML = h; close('printModal'); setTimeout(() => window.print(), 50);
+}
+window.addEventListener('afterprint', () => $('printArea').innerHTML = '');
+
+// ─── Clicks and typing ───────────────────────────────────
+const acts = {
+  gate: d => showGate(d.v), signout: () => signOut(auth),
+  resend: async () => { try { await sendEmailVerification(auth.currentUser); showGate('verify', 'Sent again.', true); } catch (e) { showGate('verify', authError(e.code)); } },
+  verified: async () => { try { await auth.currentUser.reload(); if (!auth.currentUser.emailVerified) return showGate('verify', 'We can’t see that yet. Click the link in the email, then try again.'); await auth.currentUser.getIdToken(true); start(auth.currentUser); } catch (e) { showGate('verify', authError(e.code)); } },
+  page: d => { page = d.v; render(); }, year: d => { year += +d.v; render(); },
+  month: d => { calMonth = d.v === 'all' ? 'all' : +d.v; render(); }, team: d => { teamFilter = d.v; render(); }, status: d => { statusFilter = d.v; render(); },
+  new: () => openForm(), edit: d => openForm(allLeave().find(b => b.id === d.id)), send: submitForm,
+  close: d => close(d.v), print: openPrint, doprint: doPrint, person: d => openPerson(d.id), saveperson: savePerson, removeperson: removePerson, backup,
+  workout: () => { const n = parseFloat($('pDays').value); if (n) $('pAllow').value = workOut(n, parseFloat($('pExtra').value)); },
+  mail: d => mailDecision(allLeave().find(b => b.id === d.id)),
+  decide: async d => {
+    const b = allLeave().find(x => x.id === d.id);
+    if (d.v === 'cancelled' && !confirm(`Cancel ${b.email === me.id ? 'your' : nameOf(b.email) + '’s'} leave on ${span(b)}?`)) return;
+    const boss = canManage(b.email);
+    await save(() => updateDoc(doc(db, 'leave', b.id), { status: d.v, updatedAt: serverTimestamp(), ...(boss ? { decidedAt: serverTimestamp(), decidedBy: me.id } : {}) }),
+      { approved: 'Approved', declined: 'Declined', cancelled: 'Leave cancelled' }[d.v]);
+  }
+};
+document.addEventListener('click', e => {
+  const c = e.target.closest('.d[data-p]'); if (c) return showTip(c);
+  const b = e.target.closest('[data-act]'); if (b) { e.preventDefault(); acts[b.dataset.act](b.dataset); }
+  else if (e.target.classList.contains('overlay')) e.target.classList.remove('open');
+});
+document.addEventListener('mouseover', e => { const c = e.target.closest && e.target.closest('.d[data-p]'); c ? showTip(c) : hideTip(); });
+document.addEventListener('scroll', hideTip, true);
+document.addEventListener('input', e => {
+  if (e.target.id === 'search') { search = e.target.value; render(); }
+  else if (e.target.id === 'fDays') { formAuto = false; formUpdate(); }
+  else if (e.target.closest('#formModal') && e.target.id !== 'fAppr') { formAuto = true; formUpdate(); }
+});
+document.addEventListener('change', e => { if (e.target.dataset.file === 'setup' && e.target.files[0]) setup(e.target.files[0]); });
+$('gateForm').addEventListener('submit', e => { e.preventDefault(); gateSubmit(); });
+
+</script>
+</body>
+</html>
